@@ -1,17 +1,17 @@
 // @ts-nocheck: drawn in the Hairline figure format, which is plain JavaScript.
-import { HL } from "./kernel.js";
+import { HL } from "../../app/hairline/kernel.js";
 
 /**
- * Brief: in front, the client's clipboard with six question slips. Behind it, the server's side: a stack
- * that takes one new sheet for every answer, and a stamp waiting over it. The pointer's place down the
- * board is how far the client has got. Each answer flies to the stack as a sheet; a dashed twin, the same
- * save sent twice, sets off with it and is turned back. Past the last slip the stamp comes down on the top
- * sheet, the one version that is approved. The slider is the stagger, in ms.
+ * Brief: three parts, one for each step, marked with one, two and three dots. In front, the client's
+ * clipboard with six question slips: the pointer's place down it is how far the client has got, and each
+ * answer flies to the stack as a sheet. Behind it, the server's stack: pointing at it fills it, and a dashed
+ * twin, the same save sent twice, sets off with the last sheet and is turned back. Over the stack, the stamp:
+ * pointing at it brings it down on the top sheet, the one version that is approved. The slider is the stagger, in ms.
  *
  * The pattern: discrete items. Tweens, a stagger by distance, and a hit test on the board's own plane.
  */
 const {
-  Cam, clamp, facing, fit, lerp, poly, prism, proj, rings, ringAt, rrect, seg, unproj,
+  Cam, clamp, facing, flatDot, place, fit, lerp, poly, prism, proj, rings, ringAt, rrect, seg, unproj,
   tdone, tset, tval, tween, disposer, mk, pointer, put, register, solid,
 } = HL;
 
@@ -47,6 +47,11 @@ function mount({ stage, svg, read }, value) {
   const flying = mk("g", {}, g), sheets = [];
   for (let i = 0; i < N; i++) sheets.push({ on: mk("path", { class: "sil" }, stack), air: mk("path", { class: "sil" }, flying), t: tween(0) });
   const twin = mk("path", { class: "nf dash" }, flying);
+  // the marks: one dot on the board, two on the stack's plinth, three on the stamp's knob
+  const mark = (n) => Array.from({ length: n }, () => flatDot(g, C, 1.25, "dot m"));
+  const marks = [mark(1), mark(2), mark(3)];
+  marks[0].forEach((d) => place(d, P(W - 3, L - 1, 0)));
+  marks[1].forEach((d, k) => place(d, P(SX[1] + 3, my - 4 + k * 8, 0)));
   let sent = -1, sentAt = -1e9;
 
   /** Answer i on its way: u 0 is the slip it was written on, u 1 its place in the stack. */
@@ -76,36 +81,48 @@ function mount({ stage, svg, read }, value) {
     put(die, prism(P, front, ...dieR, h, h + 5));
     put(neck, prism(P, front, ...neckR, h + 5, h + 14));
     put(knob, prism(P, front, ...knobR, h + 14, h + 20));
+    marks[2].forEach((d, k) => place(d, P(mx - 4.5 + k * 4.5, my, h + 20)));
     return moving || !tdone(drop, now);
   }
   const B = register(stage, (_dt, now) => draw(now));
   bag.add(B.unregister);
 
-  /** at: the slip being answered, N for the stamp, or -1 at rest, which is a brief two answers in. */
+  /** at: the slip being answered, N the stack, N + 1 the stamp, or -1 at rest, which is a brief two answers in. */
   let at = -2;
   function set(next) {
     if (next === at) return;
-    const now = performance.now(), where = next < 0 ? 2 : next, from = at < 0 ? 2 : at;
-    if (at !== -2 && where > from && next >= 0) { sent = where - 1; sentAt = now + Math.abs(where - 1 - from) * stag; }
+    const now = performance.now(), where = next < 0 ? 2 : Math.min(next, N), from = at < 0 ? 2 : Math.min(at, N);
+    if (next === N) { sent = N - 1; sentAt = now + 250; }
+    else if (at !== -2 && where > from && next >= 0) { sent = where - 1; sentAt = now + Math.abs(where - 1 - from) * stag; }
     at = next;
+    const part = next < 0 ? -1 : next < N ? 0 : next - N + 1;
+    marks.forEach((m, k) => m.forEach((d) => d.classList.toggle("m", k !== part)));
     slips.forEach((s, i) => {
       const delay = Math.abs(i - Math.min(where, from)) * stag;
       tset(s.a, i < where ? 1 : 0, now, delay);
       tset(s.z, i === where ? LIFT : 0.5, now, delay);
       tset(sheets[i].t, i < where ? 1 : 0, now, delay);
       s.face.classList.toggle("hi", i === where);
-      sheets[i].on.classList.toggle("hi", where === N && i === N - 1);
+      sheets[i].on.classList.toggle("hi", part === 1 && i === N - 1);
     });
-    tset(drop, where === N ? 0.6 : UP, now, where === N ? 500 + N * stag * 0.5 : 0);
-    die.sil.classList.toggle("hi", where === N);
-    read.textContent = next < 0 ? "rest" : next === N ? "approved" : "question " + (next + 1);
+    tset(drop, part === 2 ? 0.6 : UP, now, part === 2 ? 200 : 0);
+    die.sil.classList.toggle("hi", part === 2);
+    read.textContent = next < 0 ? "rest" : next === N + 1 ? "approved" : next === N ? "versions" : "question " + (next + 1);
     B.wake();
   }
   set(-1);
 
-  // the pointer is read on the board's own plane, which never moves, and only its place down the board counts
+  // Each part is read at its resting height: the stamp where it hangs, the stack on its plinth, the board on the ground.
+  const inside = (q, x0, y0, x1, y1) => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1;
+  function hit(p) {
+    if (inside(unproj(C, p[0], p[1], TOP + UP + 10), mx - 13, my - 12, mx + 13, my + 12)) return N + 1;
+    if (inside(unproj(C, p[0], p[1], TOP / 2), SX[0] - 6, SY[0] - 6, SX[1] + 6, SY[1] + 6)) return N;
+    const q = unproj(C, p[0], p[1], 0);
+    if (inside(q, -4, -8, W + 4, L + 4)) return clamp(Math.floor((q[1] - Y0 + 1.5) / PITCH), 0, N - 1);
+    return -1;
+  }
   bag.add(pointer(stage, {
-    move: (p) => { const y = unproj(C, p[0], p[1], 0)[1]; set(y > Y0 + N * PITCH - 1 ? N : clamp(Math.floor((y - Y0 + 1.5) / PITCH), 0, N - 1)); },
+    move: (p) => set(hit(p)),
     leave: () => set(-1),
   }));
   bag.add(() => svg.replaceChildren());
@@ -115,7 +132,7 @@ function mount({ stage, svg, read }, value) {
 
 export default {
   name: "brief",
-  means: "A clipboard of six questions, and the server behind it: each answer lands as a new sheet, and the stamp falls on one.",
+  means: "The client's clipboard, the server's version stack and the approval stamp, one dot, two dots and three.",
   rules: [1, 2, 5, 8],
   range: [0, 45, 90],
   tour: [[212, 187], [161, 213], [112, 237], null],
