@@ -1,4 +1,5 @@
-# Public checks: leaked secrets, known-vulnerable dependencies, and page speed.
+# Public checks: leaked secrets, known-vulnerable dependencies, page speed, accessibility,
+# best practices (security headers, console errors, image sizing) and, when SEO_CHECK is on, SEO.
 # Copy to .github/workflows/public-checks.yml in every public repo.
 # If the project has a live website, put its URL in SITE_URL below; leave it empty otherwise.
 # A secret that is public on purpose (such as a Supabase publishable key) goes in .gitleaksignore,
@@ -16,6 +17,7 @@ permissions:
 
 env:
   SITE_URL: "https://portfolio.mosalah-77.workers.dev"
+  SEO_CHECK: "true" # "true" for a site meant to be found through search (adds an SEO floor of 90)
 
 jobs:
   secrets:
@@ -46,12 +48,13 @@ jobs:
       - name: Skip when there is no live site
         if: env.SITE_URL == ''
         run: echo "SITE_URL is empty, so there is no page to measure."
-      - name: Speed and accessibility floor
+      - name: Speed, accessibility and best-practices floor
         if: env.SITE_URL != ''
-        run: >
-          echo '{"ci":{"assert":{"assertions":{
-          "categories:performance":["error",{"minScore":0.8}],
-          "categories:accessibility":["error",{"minScore":0.9}]}}}}' > lighthouserc.json
+        run: |
+          seo=""
+          if [ "$SEO_CHECK" = "true" ]; then seo=',"categories:seo":["error",{"minScore":0.9}]'; fi
+          echo '{"ci":{"assert":{"assertions":{"categories:performance":["error",{"minScore":0.8}],"categories:accessibility":["error",{"minScore":0.9}],"categories:best-practices":["error",{"minScore":0.9}]'"$seo"'}}}}' > lighthouserc.json
+          cat lighthouserc.json
       - name: Lighthouse (mobile, 3 runs)
         if: env.SITE_URL != ''
         uses: treosh/lighthouse-ci-action@12.6.2
