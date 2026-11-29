@@ -11,7 +11,7 @@ export const person = {
   // The file lives in public/. Set to null to show the button without a file.
   cv: "/mohamed-elmorshedy-cv.pdf" as string | null,
   intro:
-    "Junior web developer in Cairo. I'm looking for a fully remote role in development, technical support or software implementation.",
+    "Junior web developer in Cairo, available for a fully remote role in development, technical support or software implementation.",
 };
 
 export type Project = {
