@@ -34,6 +34,7 @@ The site is set in Figtree, self-hosted, 400 to 600. Each project's chapter and 
 | Chat | Each question is its own chat. Picking one opens it, and the answers arrive one at a time after typing dots |
 | Project pages | Title letters, arriving as the chapter does (risen, faded, dropped or typed), the picture growing into place, section reveals. Oriel & Reed walks sideways through its rooms |
 | Project pages, below the title | The rest of the page keeps the project's colours, typeface and corners, and the top bar stays dressed for it |
+| Project pages, How it works | A line drawing of the project opens from a thin line as it scrolls in. It follows the pointer, and each of the three steps under it moves it to that stage. Samepage is a clipboard with the server's version stack behind it, Oriel & Reed a wall of pictures hung from three rails, FixCity a phone and two trays in front of a pothole, and the honeypot a cabinet that turns round to show it is a painted board |
 | Between pages | The next page's colour rises over this one, then lifts |
 | Contact | The name slides up from below the edge |
 
@@ -44,3 +45,5 @@ Scroll ranges go through `useRange` in `app/motion.tsx`. Passing a range straigh
 ## References
 
 [Halvern](https://halvern.studio), for its pinned title and stacked cards, and [The Renaissance Edition on Awwwards](https://www.awwwards.com/inspiration/hero-the-renaissance-edition), for keeping the frame still while chapters change under it. I took ideas from both, and no code or pictures.
+
+[Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, MIT, for the line drawings. Its engine is in `app/hairline/kernel.js`, unchanged apart from one export line, and the four drawings beside it are my own, written in its figure format. Each takes its page's colours through the `--hairline-*` properties, with `--hairline-plate` set to the page background and `--hairline-hi` to the project's accent.

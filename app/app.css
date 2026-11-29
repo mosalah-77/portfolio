@@ -218,7 +218,7 @@ main:focus { outline: none; }
 .chapter.is-ssh-honeypot, .is-ssh-honeypot .project-hero, .is-ssh-honeypot .project-body, .next.is-ssh-honeypot { font-family: var(--mono); }
 /* Monospace runs wide, so its running text is set smaller than the other projects'. */
 .chapter.is-ssh-honeypot .chapter-copy > p:first-of-type, .is-ssh-honeypot .project-lead > p:first-child { font-size: clamp(0.9375rem, 0.86rem + 0.3vw, 1.0625rem); line-height: 1.65; }
-.is-ssh-honeypot .story > div, .is-ssh-honeypot .facts dd { font-size: clamp(0.875rem, 0.82rem + 0.28vw, 1rem); line-height: 1.75; }
+.is-ssh-honeypot .story > div, .is-ssh-honeypot .facts dd, .is-ssh-honeypot .hiw-steps :is(button, p) { font-size: clamp(0.875rem, 0.82rem + 0.28vw, 1rem); line-height: 1.75; }
 .is-ssh-honeypot .project-body .fine { font-size: 0.8125rem; }
 .is-ssh-honeypot .project-image img { border-radius: 0; }
 :is(.chapter.is-oriel, .project.is-oriel-and-reed) img { border-radius: 0; }
@@ -371,6 +371,28 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
 .is-ssh-honeypot .facts dl > div { border-top-width: 1px; }
 .project-body .fine { color: var(--quiet); }
 
+/* How it works: a Hairline line drawing in the page's own colours, and three steps that move it.
+   The plate is the page behind it, the lit stroke is the project's accent. */
+.hiw { --accent: var(--blue); --hairline-plate: var(--bg); --hairline-hi: var(--blue); --hairline-edge: #7f8fb8; --hairline-mid: #aebbd9; --hairline-lo: #d2ddef; --hairline-stroke: 1; }
+.is-oriel-and-reed .hiw { --accent: var(--olive); --hairline-plate: var(--cream); --hairline-hi: var(--olive); --hairline-edge: #78735f; --hairline-mid: #a7a08a; --hairline-lo: #d3ccb8; }
+.is-fixcity .hiw { --accent: var(--gold); --hairline-plate: var(--navy); --hairline-hi: var(--gold); --hairline-edge: #7d90a6; --hairline-mid: #4a6077; --hairline-lo: #2c4157; }
+.is-ssh-honeypot .hiw { --accent: var(--cyan); --hairline-plate: var(--night); --hairline-hi: var(--cyan); --hairline-edge: #66729a; --hairline-mid: #3a4466; --hairline-lo: #222a45; }
+.hiw { padding: clamp(72px, 12vh, 132px) var(--gutter); max-width: 1280px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); }
+.hiw + .story { padding-top: 0; }
+.hiw h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem); }
+.hiw-mask { position: relative; max-width: 46rem; }
+.hiw-figure { width: 100%; aspect-ratio: 5 / 4; }
+/* A step reached with the keyboard is never left behind the mask. */
+.hiw-panel:focus-within { clip-path: none !important; }
+.hiw-edge { position: absolute; left: 0; right: 0; height: 1px; background: var(--accent); pointer-events: none; }
+.hiw-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2.4vw, 32px); margin-top: 12px; }
+.hiw-steps :is(button, p) { display: grid; align-content: start; width: 100%; height: 100%; padding: 16px 0 4px; border: 0; border-top: 2px solid var(--line); background: none; text-align: left; font-size: 1.0625rem; line-height: 1.45; }
+.hiw-steps button { color: var(--quiet); cursor: pointer; transition: color 0.3s var(--out), border-color 0.3s var(--out); }
+.hiw-steps button[aria-current], .hiw-steps button:hover { color: inherit; }
+.project-body .hiw-steps button[aria-current] { border-top-color: var(--accent); color: inherit; }
+.hiw-n { margin-bottom: 6px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.is-oriel-and-reed .hiw-n { font-family: var(--bodoni); font-weight: 500; font-size: 1.25rem; }
+
 .rooms { background: var(--cream); padding-block: 72px; }
 .rooms ul { display: flex; gap: 24px; width: max-content; padding-inline: var(--gutter); }
 .rooms li img { height: min(64svh, 56vw); width: auto; max-width: none; border-radius: 12px; }
@@ -436,7 +458,10 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
   .chapter .stage-text { font-size: 0; }
   .chapter .stage-text strong { font-size: 0.8125rem; line-height: 1.25; }
   .project-body .stages { grid-template-columns: 1fr; gap: 20px; }
-  .project-head, .story, .facts { grid-template-columns: 1fr; }
+  .project-head, .story, .facts, .hiw { grid-template-columns: 1fr; }
+  .hiw-steps { grid-template-columns: 1fr; margin-top: 4px; }
+  .hiw-steps :is(button, p) { display: grid; grid-template-columns: 2em 1fr; padding: 14px 0 12px; }
+  .hiw-n { margin: 0; }
   .project-head { align-content: end; min-height: 0; }
   .facts dl > div { grid-template-columns: 1fr; }
   .motion .rooms-pin { overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); }

@@ -2,6 +2,8 @@ import { useScroll } from "motion/react";
 import { useRef } from "react";
 import { Stages } from "../components/chapters";
 import { Facts, ProjectPage, Story } from "../components/project-page";
+import { HowItWorks } from "../components/how-it-works";
+import report from "../hairline/report";
 import { pictures, projects, fontLinks, pageMeta } from "../content";
 import { useMotionOn } from "../motion";
 
@@ -17,6 +19,15 @@ export default function FixCity() {
       still
       image={{ ...pictures.phone, alt: "FixCity's home screen, with a button to report a problem and a grid of problem types." }}
     >
+      <HowItWorks
+        figure={report}
+        label="A phone and two trays, for the resident, the staff and the district, with a report card moving between them. Behind them a pothole is pinned, coned off and patched."
+        steps={[
+          { text: "A resident describes a problem in the app and picks where it is.", at: [113, 152] },
+          { text: "Staff review the report and hand it to the district, and handing off and repairing are separate permissions.", at: [174, 183] },
+          { text: "The district repairs it, and the app shows the resident each stage.", at: [236, 213] },
+        ]}
+      />
       <Story title="From a report to a repair">
         <p>A resident describes a problem, picks a location and follows the report through staff review and the district's repair.</p>
         <Journey />

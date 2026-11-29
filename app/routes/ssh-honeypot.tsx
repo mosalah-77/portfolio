@@ -2,6 +2,8 @@ import { useScroll } from "motion/react";
 import { useRef } from "react";
 import { Session } from "../components/chapters";
 import { Facts, ProjectPage, Story } from "../components/project-page";
+import { HowItWorks } from "../components/how-it-works";
+import decoy from "../hairline/decoy";
 import { pictures, projects, fontLinks, pageMeta } from "../content";
 import { useMotionOn } from "../motion";
 
@@ -16,6 +18,15 @@ export default function Honeypot() {
       next={samepage}
       image={{ ...pictures.dashboard, alt: "The honeypot's dashboard: counts of login attempts and commands, the most tried usernames and passwords, and a live feed." }}
     >
+      <HowItWorks
+        figure={decoy}
+        label="A server cabinet on a turntable. Turned round, it is a thin painted board with a recorder and a paper roll behind it."
+        steps={[
+          { text: "A bot connects over a real SSH handshake and guesses passwords until a weak one is let in.", at: [80, 150] },
+          { text: "Behind the prompt there is no shell: each command is matched against a short list and text is printed back.", at: [200, 150] },
+          { text: "Every login attempt and command goes to the log and shows on the dashboard.", at: [320, 150] },
+        ]}
+      />
       <Story title="One visit, start to finish">
         <p>A wrong password is refused, as a real server would refuse it. A weak one is let in on purpose. From then on the visitor is typing into a decoy that looks each command up in a short list and prints text back.</p>
         <Visit />

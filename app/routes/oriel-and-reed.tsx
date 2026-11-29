@@ -1,4 +1,6 @@
 import { Facts, ProjectPage, Story } from "../components/project-page";
+import { HowItWorks } from "../components/how-it-works";
+import gallery from "../hairline/gallery";
 import { Rooms } from "../components/rooms";
 import { pictures, projects, fontLinks, pageMeta } from "../content";
 
@@ -13,6 +15,15 @@ export default function Oriel() {
       next={fixcity}
       image={{ ...pictures.living, alt: "A cream living room with a sofa, round mirrors and pampas grass." }}
     >
+      <HowItWorks
+        figure={gallery}
+        label="A wall of nine framed pictures hung by wires from three rails, one rail for each room. Picking a room slides its rail out, and its pictures come forward with it."
+        steps={[
+          { text: "The page shows every photo and keeps one piece of state: the room you picked.", at: null },
+          { text: "Picking a room updates that state, and React redraws the gallery with that room only.", at: [211, 114], value: 8 },
+          { text: "Opening a photo puts it in a native dialog that keeps keyboard focus inside.", at: [211, 114], value: 16 },
+        ]}
+      />
       <Story title="A studio that doesn't exist">
         <p>Oriel & Reed is a made-up interior design studio. The site has room concepts, a gallery you can filter by room, an image viewer that works from the keyboard and a consultation form that is clearly a demo: nothing is sent or saved.</p>
       </Story>
