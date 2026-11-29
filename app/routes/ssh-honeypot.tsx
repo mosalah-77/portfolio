@@ -7,7 +7,7 @@ import decoy from "../hairline/decoy";
 import { pictures, projects, fontLinks, pageMeta } from "../content";
 import { useMotionOn } from "../motion";
 
-const { honeypot, samepage } = projects;
+const { honeypot } = projects;
 export const links = fontLinks("jetbrains-mono");
 export const meta = () => pageMeta(`/${honeypot.slug}`, "honeypot", honeypot.line, honeypot.name);
 
@@ -15,16 +15,16 @@ export default function Honeypot() {
   return (
     <ProjectPage
       project={honeypot}
-      next={samepage}
+      next={{ slug: "how-i-work", name: "How I work", color: "#eef4fc", label: "Next" }}
       image={{ ...pictures.dashboard, alt: "The honeypot's dashboard: counts of login attempts and commands, the most tried usernames and passwords, and a live feed." }}
     >
       <HowItWorks
         figure={decoy}
         label="A server cabinet on a turntable. Turned round, it is a thin painted board with a recorder and a paper roll behind it."
         steps={[
-          { text: "A bot connects over a real SSH handshake and guesses passwords until a weak one is let in.", at: [80, 150] },
-          { text: "Behind the prompt there is no shell: each command is matched against a short list and text is printed back.", at: [200, 150] },
-          { text: "Every login attempt and command goes to the log and shows on the dashboard.", at: [320, 150] },
+          { text: "A bot connects over a real SSH handshake and guesses passwords until a weak one is let in.", at: [80, 150], reads: /^front$/ },
+          { text: "Behind the prompt there is no shell: each command is matched against a short list and text is printed back.", at: [200, 150], reads: /^hollow$/ },
+          { text: "Every login attempt and command goes to the log and shows on the dashboard.", at: [320, 150], reads: /^log$/ },
         ]}
       />
       <Story title="One visit, start to finish">

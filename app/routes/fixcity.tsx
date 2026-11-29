@@ -23,9 +23,9 @@ export default function FixCity() {
         figure={report}
         label="A phone and two trays, for the resident, the staff and the district, with a report card moving between them. Behind them a pothole is pinned, coned off and patched."
         steps={[
-          { text: "A resident describes a problem in the app and picks where it is.", at: [113, 152] },
-          { text: "Staff review the report and hand it to the district, and handing off and repairing are separate permissions.", at: [174, 183] },
-          { text: "The district repairs it, and the app shows the resident each stage.", at: [236, 213] },
+          { text: "A resident describes a problem in the app and picks where it is.", at: [113, 152], reads: /^resident$/ },
+          { text: "Staff review the report and hand it to the district, and handing off and repairing are separate permissions.", at: [174, 183], reads: /^staff$/ },
+          { text: "The district repairs it, and the app shows the resident each stage.", at: [236, 213], reads: /^district$/ },
         ]}
       />
       <Story title="From a report to a repair">

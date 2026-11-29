@@ -2,21 +2,21 @@
 import { HL } from "./kernel.js";
 
 /**
- * Gallery: a wall hung with nine framed pictures in three shapes, one shape for each room: wide for the
- * sitting room, square for the kitchen, tall for the bedroom. The frame under the pointer picks its room:
- * that room's frames stand off the wall, the others sink flat against it, and the frame itself comes
- * furthest and takes the bright stroke. What moves them is behind the pictures: three rails along the top of
- * the wall, one for each room, with every frame hung from its room's rail by a wire. Picking a room slides
- * its rail out, and its frames go with it. The slider is how far the chosen frame comes off the wall.
+ * Gallery: three parts, one for each step, marked with one, two and three dots. The floor in front of the
+ * wall is the whole gallery: pointing at it brings every picture forward a little. Along the top of the wall
+ * run three rails, one for each room, with every picture hung from its room's rail by a wire: pointing at a
+ * rail slides it out, its room's pictures come with it and the rest sink flat. The pictures, in three shapes
+ * (wide for the sitting room, square for the kitchen, tall for the bedroom): pointing at one brings its room
+ * forward and that picture furthest, as if opened. The slider is how far an opened picture comes off the wall.
  *
  * The pattern: one of many. Tweens, a stagger by distance, and a hit test on the wall's own plane.
  */
 const {
-  Cam, facing, fit, hull, poly, prism, proj, rings, rrect, seg,
+  Cam, clamp, facing, fit, hull, poly, prism, proj, rings, rrect, seg, place, unproj,
   tdone, tset, tval, tween, disposer, mk, pointer, put, register, solid,
 } = HL;
 
-const WX = 116, WZ = 90, TOPZ = 103, CELL = 36, ROW = 27, ROOM = 8, FLAT = 0.5, RAIL0 = 1.4;
+const WX = 116, WZ = 90, TOPZ = 103, CELL = 36, ROW = 27, ROOM = 8, FLAT = 0.5, RAIL0 = 1.4, WALL = 3.4;
 const SHAPES = { sitting: [14, 8], kitchen: [9, 9], bedroom: [7, 11] };
 const HANG = [["bedroom", "sitting", "kitchen"], ["kitchen", "bedroom", "sitting"], ["sitting", "kitchen", "bedroom"]];
 
@@ -37,13 +37,14 @@ function mount({ stage, svg, read }, value) {
 
   // the floor, then the wall standing at its back
   put(solid(g), prism(P, front, ...rings(-10, -10, WX + 10, 26, 6, 1.8), -3, 0));
-  put(solid(g), prism(P, front, ...rings(-3, -6, WX + 3, 0, 2, 0.8), 0, TOPZ));
+  const wall = solid(g);
+  put(wall, prism(P, front, ...rings(-3, -6, WX + 3, 0, 2, 0.8), 0, TOPZ));
 
   // the rails along the top, one for each room, and the wires the frames hang from, painted behind the frames
   const wires = mk("path", { class: "nf lo" }, g), rails = {};
   Object.keys(SHAPES).forEach((room, k) => {
-    const z = WZ + 1.5 + k * 3.6, grp = mk("g", {}, g);
-    rails[room] = { z, ring: rrect(1, z, WX - 1, z + 2.4, 1.1, 2), sil: mk("path", { class: "sil" }, grp), face: mk("path", { class: "nf" }, grp), d: tween(RAIL0) };
+    const z = WZ + 1.2 + k * 4, grp = mk("g", {}, g);
+    rails[room] = { z, ring: rrect(1, z, WX - 1, z + 3, 1.2, 2), sil: mk("path", { class: "sil" }, grp), face: mk("path", { class: "nf" }, grp), d: tween(RAIL0) };
   });
 
   const frames = [];
@@ -59,6 +60,12 @@ function mount({ stage, svg, read }, value) {
     });
   }));
   const middle = frames[4];
+  // the marks, painted last: one dot on the floor, two at the rails' end, three on the middle picture's mount
+  const dot = () => mk("circle", { r: 1.5, class: "dot m" }, g);
+  const marks = [[dot()], [dot(), dot()], [dot(), dot(), dot()]];
+  place(marks[0][0], P(WX / 2, 18, 0));
+  marks[1].forEach((d, k) => place(d, P(WX + 1.2, 0, WZ + 3.5 + k * 6)));
+  const mh = SHAPES[middle.room][1], mcx = 4 + CELL * 1.5, mcz = WZ - 4.5 - ROW * 1.5;
 
   const B = register(stage, (_dt, now) => {
     let moving = false, w = "";
@@ -75,37 +82,48 @@ function mount({ stage, svg, read }, value) {
       if (!tdone(f.d, now)) moving = true;
     }
     wires.setAttribute("d", w);
+    const md = tval(middle.d, now);
+    marks[2].forEach((d, k) => place(d, P(mcx - 3.2 + k * 3.2, md, mcz - mh + 2.2)));
     return moving;
   });
   bag.add(B.unregister);
 
+  /** act: null at rest, or the part under the pointer: the wall (step 1), a rail (step 2) or a picture (step 3). */
   let act = null;
   function retarget() {
-    const now = performance.now();
+    const now = performance.now(), room = act && act.room, f0 = act && act.frame;
     for (const f of frames) {
-      const delay = act ? (Math.abs(f.r - act.r) + Math.abs(f.c - act.c)) * 45 : 0;
-      tset(f.d, !act ? f.d0 : f === act ? Math.max(out, ROOM) : f.room === act.room ? ROOM : FLAT, now, delay);
-      f.sil.classList.toggle("hi", act ? f === act && out > ROOM : f === middle);
+      const delay = f0 ? (Math.abs(f.r - f0.r) + Math.abs(f.c - f0.c)) * 45 : room ? f.r * 45 : 0;
+      tset(f.d, !act ? f.d0 : !room ? WALL : f === f0 ? Math.max(out, ROOM + 2) : f.room === room ? ROOM : FLAT, now, delay);
+      f.sil.classList.toggle("hi", act ? f === f0 : f === middle);
     }
-    for (const room in rails) {
-      tset(rails[room].d, !act ? RAIL0 : room === act.room ? ROOM : FLAT, now, 0);
-      rails[room].sil.classList.toggle("hi", !!act && room === act.room && out <= ROOM);
+    for (const r in rails) {
+      tset(rails[r].d, !room ? RAIL0 : r === room ? ROOM : FLAT, now, 0);
+      rails[r].sil.classList.toggle("hi", !!act && !f0 && r === room);
     }
-    if (act) g.append(act.grp);
-    read.textContent = act ? `${act.room} ${act.n}` : "rest";
+    wall.sil.classList.toggle("hi", !!act && !room);
+    const part = !act ? -1 : f0 ? 2 : room ? 1 : 0;
+    marks.forEach((m, k) => m.forEach((d) => d.classList.toggle("m", k !== part)));
+    if (f0) { g.append(f0.grp); marks[2].forEach((d) => g.append(d)); }
+    read.textContent = !act ? "rest" : f0 ? `${room} ${f0.n}` : room ? `${room} rail` : "all rooms";
     B.wake();
   }
   retarget();
 
-  // the pointer is read on the wall's plane, where the frames hang at rest; a whole cell answers, not only its frame
-  const s = Math.sin(C.az), c = Math.cos(C.az), zf = Math.sqrt(1 - C.k * C.k);
+  // The pointer is read on the wall's plane, which never moves: above the pictures are the rails, a picture
+  // answers within its own frame and a small margin, and anywhere else on the wall is the wall.
+  const s = Math.sin(C.az), c = Math.cos(C.az), zf = Math.sqrt(1 - C.k * C.k), rooms = Object.keys(SHAPES);
   function hit([sx, sy]) {
     const x = (sx - C.ox) / (C.S * c), z = (x * s * C.k - (sy - C.oy) / C.S) / zf;
-    const col = Math.floor((x - 4) / CELL), row = Math.floor((WZ - 4.5 - z) / ROW);
-    return col < 0 || col > 2 || row < 0 || row > 2 ? null : frames[row * 3 + col];
+    if (z < 0) { const q = unproj(C, sx, sy, 0); return q[0] >= -10 && q[0] <= WX + 10 && q[1] >= -10 && q[1] <= 26 ? {} : null; }
+    if (x < -3 || x > WX + 3 || z > TOPZ + 2) return null;
+    if (z > WZ) return { room: rooms[clamp(Math.floor((z - WZ - 1.2) / 4), 0, 2)] };
+    const f = frames.find((f) => { const [hw, hh] = SHAPES[f.room]; return Math.abs(x - f.hook[0]) <= hw + 2.5 && Math.abs(z - (f.hook[1] - hh)) <= hh + 2.5; });
+    return f ? { room: f.room, frame: f } : {};
   }
+  const same = (a, b) => (!a && !b) || (!!a && !!b && a.room === b.room && a.frame === b.frame);
   bag.add(pointer(stage, {
-    move: (p) => { const f = hit(p); if (f !== act) { act = f; retarget(); } },
+    move: (p) => { const h = hit(p); if (!same(h, act)) { act = h; retarget(); } },
     leave: () => { if (act) { act = null; retarget(); } },
   }));
   bag.add(() => svg.replaceChildren());
@@ -115,7 +133,7 @@ function mount({ stage, svg, read }, value) {
 
 export default {
   name: "gallery",
-  means: "Nine pictures hung from three rails, one rail for each room: point at a picture and its rail slides its room out.",
+  means: "A gallery wall, three rails, one for each room, and the pictures: one dot, two dots and three.",
   rules: [1, 2, 4, 5],
   range: [8, 12, 16],
   tour: [[211, 114], [258, 182], [163, 178], null],

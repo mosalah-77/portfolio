@@ -6,9 +6,12 @@ import type { Project } from "../content";
 import { Letters, useMotionOn, useRange, useRise } from "../motion";
 import { ProjectLinks } from "./links";
 
+/** Where the link at the foot of a project page goes: the next project, or How I work after the newest. */
+type Next = Pick<Project, "slug" | "name" | "color"> & { label?: string };
+
 type Img = { src: string; srcSet?: string; sizes?: string; alt: string; width: number; height: number };
 
-export function ProjectPage({ project, image, next, still, children }: { project: Project; image: Img; next: Project; still?: boolean; children: React.ReactNode }) {
+export function ProjectPage({ project, image, next, still, children }: { project: Project; image: Img; next: Next; still?: boolean; children: React.ReactNode }) {
   return (
     <div data-nav={project.slug} className={`project is-${project.slug}`} style={{ "--page": project.color } as React.CSSProperties}>
       <section className="project-hero">
@@ -24,7 +27,7 @@ export function ProjectPage({ project, image, next, still, children }: { project
       </section>
       <div className="project-body">{children}</div>
       <Link data-nav={next.slug} className={`next is-${next.slug}`} to={`/${next.slug}`} style={{ "--page": next.color } as React.CSSProperties}>
-        <span>Next project</span>
+        <span>{next.label ?? "Next project"}</span>
         <strong>{next.name}</strong>
       </Link>
     </div>

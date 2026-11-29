@@ -5,13 +5,15 @@ import { HL } from "./kernel.js";
  * Decoy: a server cabinet on a round plinth that is only a painted flat. From the front it shows six blades
  * and their lamps. The pointer's place across the stage turns the plinth: side on, the cabinet is as thin as
  * a board, and behind it are the battens and props that hold it up and a recorder paying out a paper roll.
- * The slider is how far round it turns, in degrees.
+ * Three marks on the plinth's front rim, fixed on the screen: one dot, two and three. The pointer's third of
+ * the stage picks one, and the plinth turns to that view: the front, edge on, or the back.
+ * The slider is how far round the back view turns, in degrees.
  *
  * The pattern: push the camera. One spring on the angle; the paint order follows which side faces the eye.
  */
 const {
-  Cam, circ, clamp, facing, lerp, poly, prism, proj, rad, rings, ringAt, rrect, seg,
-  spring, stepS, disposer, mk, place, pointer, put, register, solid,
+  Cam, circ, clamp, facing, poly, prism, proj, rad, rings, ringAt, rrect, seg,
+  spring, stepS, disposer, flatDot, mk, place, pointer, put, register, solid,
 } = HL;
 
 const A0 = 9, HW = 32, T = 2.5, H = 74, BLADES = 6, LIT = 3;
@@ -37,6 +39,10 @@ function mount({ stage, svg, read }, value) {
   const shift = (ring, y) => ring.map((q) => ({ ...q, v: q.v + y })), rr = shift(circ(8.5, 40), -16.5), ri = shift(circ(7, 40), -16.5), rh = shift(circ(2.4, 20), -16.5);
   const bladeZ = (i) => 9 + i * 10.2;
 
+  // the marks stay put on the screen while the plinth turns under them; painted last so nothing covers them
+  const marks = [110, 200, 290].map((x, n) => Array.from({ length: n + 1 }, (_, k) => {
+    const d = flatDot(g, C, 1.3, "dot m"); place(d, [x + (k - n / 2) * 9, 236 + 50 * Math.sqrt(1 - ((x - 200) / 100) ** 2)]); return d;
+  }));
   const az = spring(A0);
   let side = 0, order = 0, drawn = NaN;
 
@@ -68,6 +74,7 @@ function mount({ stage, svg, read }, value) {
       order = o;
       if (o === 1) { g.append(rear, flat); rear.append(paper, lines, props, box.g, reel.g, hub); }
       else { g.append(flat, rear); rear.append(box.g, reel.g, hub, props, paper, lines); }
+      marks.flat().forEach((d) => g.append(d));
     }
   }
 
@@ -81,6 +88,7 @@ function mount({ stage, svg, read }, value) {
     lamps.forEach((el, i) => { el.classList.toggle("off", i !== LIT || side !== 0); });
     slab.sil.classList.toggle("hi", side === 1);
     reel.sil.classList.toggle("hi", side === 2);
+    marks.forEach((m, k) => m.forEach((d) => d.classList.toggle("m", name === "rest" || k !== side)));
     read.textContent = name || ["front", "hollow", "log"][side];
     B.wake();
   }
@@ -88,7 +96,7 @@ function mount({ stage, svg, read }, value) {
   draw();
 
   bag.add(pointer(stage, {
-    move: (p) => aim(lerp(A0, far, clamp((p[0] - 70) / 260, 0, 1))),
+    move: (p) => aim([A0, 90, far][clamp(Math.floor((p[0] - 70) / (260 / 3)), 0, 2)]),
     leave: () => aim(A0, "rest"),
   }));
   bag.add(() => svg.replaceChildren());
@@ -98,7 +106,7 @@ function mount({ stage, svg, read }, value) {
 
 export default {
   name: "decoy",
-  means: "A server cabinet that is only a painted flat: turn it and there is a recorder and a paper roll behind.",
+  means: "A server cabinet that is only a painted flat, turned to its front, its edge and the recorder behind it.",
   rules: [3, 4, 6, 8],
   range: [140, 156, 170],
   tour: [[80, 150], [200, 150], [320, 150], null],

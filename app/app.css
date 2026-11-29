@@ -36,6 +36,12 @@ ol, ul { list-style: none; padding: 0; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 ::selection { background: var(--ink); color: #fff; }
+/* Selected text takes the colours of the project it is in. */
+.is-oriel-and-reed ::selection, .chapter.is-oriel ::selection { background: var(--olive); color: var(--cream); }
+.is-fixcity ::selection { background: var(--gold); color: var(--navy); }
+.is-ssh-honeypot ::selection { background: var(--cyan); color: var(--night); }
+.is-samepage .project-hero ::selection, .chapter.is-samepage ::selection, .next.is-samepage ::selection { background: #fff; color: var(--blue); }
+.footer ::selection { background: #fff; color: var(--ink); }
 :focus-visible { outline: 3px solid var(--focus, var(--blue)); outline-offset: 4px; border-radius: 4px; }
 main:focus { outline: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -303,14 +309,17 @@ main:focus { outline: none; }
 .chat-tabs button:hover { background: rgb(255 255 255 / 0.6); }
 .chat-tabs [aria-selected="true"] { background: #fff; border-color: #fff; }
 html:not(.js) .thread { grid-template-columns: minmax(0, 1fr); gap: 64px; }
-html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
+html:not(.js) .chat-tabs { display: none; }
+/* Every chat sits in the same cell, so the thread is as tall as its longest chat and switching never moves the page. */
+.js .exchange { grid-area: 1 / 2; }
+.js .exchange:not(.is-open) { visibility: hidden; }
 .js .exchange { min-height: 16em; }
 .js .exchange h2 { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem); }
-.exchange { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); }
+.exchange { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); }
 .exchange h2 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; transform-origin: 0 100%; }
 .exchange .is-me { transform-origin: 100% 100%; }
 .how > .btn { margin-top: 56px; }
-.typing { align-self: flex-end; display: flex; gap: 6px; padding: 16px 18px; border-radius: 11px 11px 3px 11px; background: var(--blue); }
+.typing { position: absolute; right: 0; align-self: flex-end; display: flex; gap: 6px; padding: 16px 18px; border-radius: 11px 11px 3px 11px; background: var(--blue); }
 .typing[hidden] { display: none; }
 .typing i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: dot 0.9s infinite ease-in-out; }
 .typing i:nth-child(2) { animation-delay: 0.12s; }
@@ -377,11 +386,13 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
 .is-oriel-and-reed .hiw { --accent: var(--olive); --hairline-plate: var(--cream); --hairline-hi: var(--olive); --hairline-edge: #78735f; --hairline-mid: #a7a08a; --hairline-lo: #d3ccb8; }
 .is-fixcity .hiw { --accent: var(--gold); --hairline-plate: var(--navy); --hairline-hi: var(--gold); --hairline-edge: #7d90a6; --hairline-mid: #4a6077; --hairline-lo: #2c4157; }
 .is-ssh-honeypot .hiw { --accent: var(--cyan); --hairline-plate: var(--night); --hairline-hi: var(--cyan); --hairline-edge: #66729a; --hairline-mid: #3a4466; --hairline-lo: #222a45; }
-.hiw { padding: clamp(72px, 12vh, 132px) var(--gutter); max-width: 1280px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); }
+/* One centred column: the drawing is the section, so it does not sit in the narrow right half the stories use. */
+.hiw { padding: clamp(72px, 12vh, 132px) var(--gutter); max-width: calc(46rem + var(--gutter) * 2); margin-inline: auto; display: grid; gap: 24px; }
+.hiw h2 { text-align: center; }
 .hiw + .story { padding-top: 0; }
 .hiw h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem); }
 .hiw-mask { position: relative; max-width: 46rem; }
-.hiw-figure { width: 100%; aspect-ratio: 5 / 4; }
+.hiw-figure { width: min(100%, 38rem); aspect-ratio: 5 / 4; margin-inline: auto; }
 /* A step reached with the keyboard is never left behind the mask. */
 .hiw-panel:focus-within { clip-path: none !important; }
 .hiw-edge { position: absolute; left: 0; right: 0; height: 1px; background: var(--accent); pointer-events: none; }
@@ -390,8 +401,9 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
 .hiw-steps button { color: var(--quiet); cursor: pointer; transition: color 0.3s var(--out), border-color 0.3s var(--out); }
 .hiw-steps button[aria-current], .hiw-steps button:hover { color: inherit; }
 .project-body .hiw-steps button[aria-current] { border-top-color: var(--accent); color: inherit; }
-.hiw-n { margin-bottom: 6px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
-.is-oriel-and-reed .hiw-n { font-family: var(--bodoni); font-weight: 500; font-size: 1.25rem; }
+.hiw-n { display: flex; gap: 5px; height: 1.45em; align-items: center; margin-bottom: 2px; }
+.hiw-n i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.45; transition: opacity 0.3s var(--out); }
+[aria-current] > .hiw-n i, .hiw-steps p .hiw-n i { opacity: 1; }
 
 .rooms { background: var(--cream); padding-block: 72px; }
 .rooms ul { display: flex; gap: 24px; width: max-content; padding-inline: var(--gutter); }
@@ -411,14 +423,14 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
 
 /* Contact */
 .footer { position: relative; z-index: 1; background: var(--ink); color: #fff; padding: 120px var(--gutter) 0; overflow: clip; --focus: #8fd0ff; }
-.footer h2 { font-size: clamp(2.25rem, 5.4vw, 5rem); max-width: 13em; }
+.footer h2 { font-size: clamp(2.25rem, 5.4vw, 5rem); max-width: 13em; line-height: 1.12; }
 .footer ul { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: 40px; font-size: 1.1875rem; font-weight: 500; }
 .footer a { display: inline-block; padding: 8px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; transition: background-size 0.35s var(--out); }
 .footer .plain { padding: 8px 0; }
 .footer .fine { margin-top: 28px; max-width: 34em; opacity: 0.78; }
 .footer .fine a { padding: 0; background-position-y: 100%; }
 @media (hover: hover) { .footer a:hover { background-size: 0 2px; background-position: 100% 100%; } }
-.giant { margin: 90px 0 0; font-size: calc((100vw - var(--gutter) * 2) / 9.5); font-weight: 600; letter-spacing: -0.05em; line-height: 0.78; white-space: nowrap; color: var(--blue); }
+.giant { margin: 90px 0 0; font-size: calc((100vw - var(--gutter) * 2) / 9.5); font-weight: 600; letter-spacing: -0.05em; line-height: 1; padding-bottom: 0.16em; white-space: nowrap; color: var(--blue); }
 @supports (animation-timeline: view()) {
   .motion .giant { animation: giant linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
   @keyframes giant { from { transform: translateY(85%); } }
@@ -458,7 +470,7 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
   .chapter .stage-text { font-size: 0; }
   .chapter .stage-text strong { font-size: 0.8125rem; line-height: 1.25; }
   .project-body .stages { grid-template-columns: 1fr; gap: 20px; }
-  .project-head, .story, .facts, .hiw { grid-template-columns: 1fr; }
+  .project-head, .story, .facts { grid-template-columns: 1fr; }
   .hiw-steps { grid-template-columns: 1fr; margin-top: 4px; }
   .hiw-steps :is(button, p) { display: grid; grid-template-columns: 2em 1fr; padding: 14px 0 12px; }
   .hiw-n { margin: 0; }
@@ -469,6 +481,7 @@ html:not(.js) .chat-tabs, .js .exchange:not(.is-open) { display: none; }
   .rooms li img { height: 62vw; }
   .how { padding-block: 88px 96px; }
   .thread { grid-template-columns: minmax(0, 1fr); }
+  .js .exchange { grid-area: 2 / 1; }
   .chat-tabs { display: flex; flex-wrap: wrap; }
   .chat-tabs button { padding: 0.6em 0.9em; font-size: 0.9375rem; }
   .is-fixcity .project-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 56px; }

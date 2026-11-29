@@ -59,7 +59,8 @@ function Exchange({ q, a, id, tab, open, picked }: QA & { id: string; tab: strin
           await pop(bubbles[0], -14);
           for (const b of bubbles.slice(1)) {
             if (!live) return;
-            b.before(dots);
+            // over the space the answer already holds, so nothing below it moves
+            dots.style.top = `${b.offsetTop}px`;
             dots.hidden = false;
             await new Promise((r) => setTimeout(r, 300));
             dots.hidden = true;

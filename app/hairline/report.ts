@@ -49,10 +49,13 @@ function mount({ stage, svg, read }, value) {
   // the resident's side is a phone lying on the board, with a speaker slot and a bar under the screen
   put(solid(g), prism(P, front, ...rings(8, TY0 - 6, 42, TY1 + 6, 6.5, 2.2), 0, 3.4));
   mk("path", { class: "nf lo", d: seg(P(20, TY0 - 2.6, 3.4), P(30, TY0 - 2.6, 3.4)) + seg(P(19, TY1 + 2.6, 3.4), P(31, TY1 + 2.6, 3.4)) }, g);
+  // the marks: one dot on the phone, two and three on the trays; the active part's dots light
+  const mark = (q) => { const d = flatDot(g, C, 1.1, "dot m"); place(d, q); return d; };
+  const marks = [[mark(P(25, TY1 + 2.6, 3.4))], [], []];
   for (let i = 1; i < 3; i++) {
     const x0 = 4 + i * PITCH;
     put(solid(g), prism(P, front, ...rings(x0, TY0, x0 + TW, TY1, 5, 3.2), 0, 3.4));
-    for (let k = 0; k <= i; k++) place(flatDot(g, C, 0.7, "dot m"), P(x0 + TW / 2 + (k - i / 2) * 4.4, TY1 - 1.7, 3.4));
+    for (let k = 0; k <= i; k++) marks[i].push(mark(P(x0 + TW / 2 + (k - i / 2) * 5, TY1 - 2, 3.4)));
   }
   const card = { face: mk("path", { class: "sil hi" }, g), head: mk("path", { class: "nf hi" }, g), rules: mk("path", { class: "nf" }, g) };
 
@@ -94,6 +97,7 @@ function mount({ stage, svg, read }, value) {
     tset(pin, next < 0 ? 10 : s === 2 ? 16 : 0, now, 160);
     tset(up, s === 1 ? 1 : 0, now, 320);
     tset(hole, s === 2 ? 0 : R, now, 320);
+    marks.forEach((m, k) => m.forEach((d) => d.classList.toggle("m", k !== next)));
     read.textContent = next < 0 ? "rest" : WHO[next];
     B.wake();
   }

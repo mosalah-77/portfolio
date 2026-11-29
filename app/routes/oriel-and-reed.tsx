@@ -17,14 +17,14 @@ export default function Oriel() {
     >
       <HowItWorks
         figure={gallery}
-        label="A wall of nine framed pictures hung by wires from three rails, one rail for each room. Picking a room slides its rail out, and its pictures come forward with it."
+        label="A gallery wall on a floor, three rails along its top, one for each room, and nine framed pictures hung from them by wires."
         steps={[
-          { text: "The page shows every photo and keeps one piece of state: the room you picked.", at: null },
-          { text: "Picking a room updates that state, and React redraws the gallery with that room only.", at: [211, 114], value: 8 },
-          { text: "Opening a photo puts it in a native dialog that keeps keyboard focus inside.", at: [211, 114], value: 16 },
+          { text: "The page shows every photo and keeps one piece of state: the room you picked.", at: [192, 240], reads: /^all rooms$/ },
+          { text: "Picking a room updates that state, and React redraws the gallery with that room only.", at: [211, 74], reads: / rail$/ },
+          { text: "Opening a photo puts it in a native dialog that keeps keyboard focus inside.", at: [211, 158], reads: /^(sitting|kitchen|bedroom) \d$/ },
         ]}
       />
-      <Story title="A studio that doesn't exist">
+      <Story title="A studio site, room by room">
         <p>Oriel & Reed is a made-up interior design studio. The site has room concepts, a gallery you can filter by room, an image viewer that works from the keyboard and a consultation form that is clearly a demo: nothing is sent or saved.</p>
       </Story>
       <Rooms />

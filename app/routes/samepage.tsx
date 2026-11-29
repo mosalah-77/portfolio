@@ -1,6 +1,6 @@
 import { Facts, ProjectPage, Story } from "../components/project-page";
 import { HowItWorks } from "../components/how-it-works";
-import brief from "../hairline/brief";
+import halves from "../hairline/halves";
 import { ReviewReplay } from "../components/review-replay";
 import { pictures, projects, pageMeta } from "../content";
 
@@ -15,12 +15,12 @@ export default function Samepage() {
       image={{ ...pictures.samepage, alt: "The client's side of a brief: the studio's questions, the answers so far and a panel showing what is left." }}
     >
       <HowItWorks
-        figure={brief}
-        label="In front, a clipboard with six question slips. Behind it, the server's stack takes a new sheet for each answer, and a stamp comes down on the one approved version."
+        figure={halves}
+        label="One page cut in two: the studio's questions on one half, the client's answers on the other, the server's seam between them, and the approval seal over the page."
         steps={[
-          { text: "The client answers the studio's six questions one at a time in the browser.", at: [178, 204] },
-          { text: "The server stores each answer as a new version, and a repeated save can't land twice.", at: [127, 230] },
-          { text: "The studio approves one version, and that version becomes the handoff.", at: [112, 237] },
+          { text: "The client answers the studio's six questions one at a time in the browser.", at: [139, 160], reads: /^question/ },
+          { text: "The server stores each answer as a new version, and a repeated save can't land twice.", at: [194, 178], reads: /^versions$/ },
+          { text: "The studio approves one version, and that version becomes the handoff.", at: [262, 92], reads: /^approved$/ },
         ]}
       />
       <Story title="From a form to a conversation">

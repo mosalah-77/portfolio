@@ -14,14 +14,16 @@ export type Figure = {
 /**
  * One step: its sentence, and where the pointer would be in the figure's 400 by 320 drawing to show it.
  * `at: null` is the figure at rest. `value` is the figure's own strength for this step, when it differs from the default.
+ * `reads` matches the figure's read-out for the parts of the drawing that belong to this step, so pointing at them picks it.
  */
-export type Step = { text: string; at: [number, number] | null; value?: number };
+export type Step = { text: string; at: [number, number] | null; value?: number; reads?: RegExp };
 
 const noop = () => () => {};
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 /**
- * A line drawing with three steps under it. Picking a step moves the drawing to that stage.
+ * A line drawing with three steps under it, working as one control. Picking a step moves the drawing to that stage,
+ * and pointing at a part of the drawing picks the step it belongs to.
  * A figure only answers a pointer, so a step sends it the pointer event a hand at that point would.
  */
 export function HowItWorks({ figure, label, steps }: { figure: Figure; label: string; steps: Step[] }) {
@@ -32,23 +34,47 @@ export function HowItWorks({ figure, label, steps }: { figure: Figure; label: st
   const stage = useRef<HTMLDivElement>(null);
   const drawn = useRef<ReturnType<Figure["mount"]> | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  // A real pointer over the drawing: while it is there, the drawing follows it and the steps follow the drawing.
+  const hand = useRef(false);
+  const show = useRef(() => {});
 
   useEffect(() => {
     const el = stage.current!;
     HL.inject(document);
     const svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, el);
-    drawn.current = figure.mount({ stage: el, svg, read: { textContent: null } }, figure.range[1]);
+    // The figure writes what is under the pointer to read.textContent.
+    const read = {
+      get textContent() { return null; },
+      set textContent(caption: string | null) {
+        const n = hand.current ? steps.findIndex((s) => s.reads?.test(caption ?? "")) : -1;
+        if (n >= 0) setAt(n);
+      },
+    };
+    drawn.current = figure.mount({ stage: el, svg, read }, figure.range[1]);
+    // Once the pointer has left, the drawing goes back to the step it picked.
+    let back = 0;
+    const enter = (e: PointerEvent) => { if (e.isTrusted) { clearTimeout(back); hand.current = true; } };
+    const leave = (e: PointerEvent) => {
+      if (!e.isTrusted) return;
+      clearTimeout(back);
+      back = window.setTimeout(() => { hand.current = false; show.current(); }, e.pointerType === "mouse" ? 500 : 1600);
+    };
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointerleave", leave);
     return () => {
+      clearTimeout(back);
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointerleave", leave);
       drawn.current?.destroy();
       drawn.current = null;
       svg.remove();
     };
-  }, [figure]);
+  }, [figure, steps]);
 
   useEffect(() => {
     const el = stage.current!;
     const step = steps[at];
-    const show = () => {
+    show.current = () => {
       drawn.current?.set(step.value ?? figure.range[1]);
       const r = el.getBoundingClientRect();
       const [x, y] = step.at ?? [0, 0];
@@ -58,22 +84,7 @@ export function HowItWorks({ figure, label, steps }: { figure: Figure; label: st
           : new PointerEvent("pointerleave", { pointerType: "mouse" }),
       );
     };
-    show();
-    // The figure follows a real pointer, then goes back to the step once the pointer has left it.
-    let back = 0;
-    const leave = (e: PointerEvent) => {
-      if (!e.isTrusted) return;
-      clearTimeout(back);
-      back = window.setTimeout(show, e.pointerType === "mouse" ? 500 : 1600);
-    };
-    const enter = () => clearTimeout(back);
-    el.addEventListener("pointerleave", leave);
-    el.addEventListener("pointerenter", enter);
-    return () => {
-      clearTimeout(back);
-      el.removeEventListener("pointerleave", leave);
-      el.removeEventListener("pointerenter", enter);
-    };
+    if (!hand.current) show.current();
   }, [at, steps, figure]);
 
   const pick = (i: number, focus = false) => {
@@ -105,11 +116,11 @@ export function HowItWorks({ figure, label, steps }: { figure: Figure; label: st
                   tabIndex={i === at ? 0 : -1}
                   onClick={() => pick(i)}
                 >
-                  <span className="hiw-n" aria-hidden="true">{i + 1}</span>
+                  <Dots n={i + 1} />
                   {s.text}
                 </button>
               ) : (
-                <p><span className="hiw-n" aria-hidden="true">{i + 1}</span>{s.text}</p>
+                <p><Dots n={i + 1} />{s.text}</p>
               )}
             </li>
           ))}
@@ -119,6 +130,11 @@ export function HowItWorks({ figure, label, steps }: { figure: Figure; label: st
     </section>
   );
 }
+
+/** A step's number as dots, matching the dots that mark its part of the drawing. */
+const Dots = ({ n }: { n: number }) => (
+  <span className="hiw-n" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>
+);
 
 /** Opens the block from a thin line to its full height as it scrolls in. Plain without motion. */
 function Mask({ on, children }: { on: boolean; children: React.ReactNode }) {
