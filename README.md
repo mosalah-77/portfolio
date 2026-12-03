@@ -30,7 +30,7 @@ npm run dev
 
 | File | What it holds |
 | --- | --- |
-| `app/content.ts` | Copy, links and the CV setting |
+| `app/content.ts` | Copy, links and the Stack list |
 | `app/components/hero.tsx` | The scroll-driven review in the hero |
 | `app/components/chapters.tsx` | The pinned project screens |
 | `app/root.tsx` | Page transitions and scroll positions |
@@ -44,4 +44,4 @@ The site has no forms, cookies or tracking. Its only server code is `worker.js`,
 
 ## Credits
 
-Figtree, Bodoni Moda, Hanken Grotesk, Work Sans and JetBrains Mono are under the SIL Open Font License. Room photographs are by Spacejoy and Ali Moradi on Unsplash, used as reference images. FixCity began as a six-person team project; the team is credited in [its README](https://github.com/mosalah-77/FixCity).
+Figtree, Bodoni Moda, Hanken Grotesk, Work Sans and JetBrains Mono are under the SIL Open Font License. Tool icons on the Stack page are from Simple Icons (CC0); each logo belongs to its owner. Room photographs are by Spacejoy and Ali Moradi on Unsplash, used as reference images. FixCity began as a six-person team project; the team is credited in [its README](https://github.com/mosalah-77/FixCity).

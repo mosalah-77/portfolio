@@ -11,19 +11,10 @@ export function Footer() {
         <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
         <li><a href={person.linkedin} {...newTab}>LinkedIn</a></li>
         <li><a href={person.github} {...newTab}>GitHub</a></li>
-        <li><CvLink /></li>
+        <li><Link to="/stack">Stack</Link></li>
       </ul>
       <p className="fine" data-rise>I work with AI coding tools. Each project's README explains how it was made, and <Link to="/how-i-work">how I work</Link> covers the rest.</p>
       <p className="giant" aria-hidden="true">{person.name}</p>
     </footer>
-  );
-}
-
-/** Downloads the CV. Without a file in person.cv the button stays, switched off. */
-export function CvLink({ className }: { className?: string }) {
-  return person.cv ? (
-    <a className={className} href={person.cv} download>Download CV</a>
-  ) : (
-    <button type="button" className={className ?? "plain"} aria-disabled="true">CV (being updated)</button>
   );
 }

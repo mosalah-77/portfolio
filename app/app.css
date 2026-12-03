@@ -61,7 +61,6 @@ main:focus { outline: none; }
   display: inline-block; padding: 10px 0; border: 0; cursor: pointer; font-weight: 550; text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 calc(100% - 7px) / 100% 2px no-repeat; transition: background-size 0.35s var(--out);
 }
-.plain { border: 0; background: none; padding: 0; opacity: 0.72; cursor: default; }
 @media (hover: hover) {
   .btn:hover::before { transform: none; }
   .text-link:hover { background-size: 0 2px; background-position: 100% calc(100% - 7px); }
@@ -102,14 +101,14 @@ main:focus { outline: none; }
 .nav[data-face="ssh-honeypot"] { font: 500 0.8125rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
 .nav.is-open[data-theme="fixcity"] { background: #0c1826; }
 .nav[data-face="ssh-honeypot"] .nav-name { font-weight: 700; color: var(--cyan); }
-@media (max-width: 960px) {
+@media (max-width: 1000px) {
   .nav { gap: 16px; font-size: 0.9375rem; }
   .nav nav { gap: 16px; }
   .nav[data-face="ssh-honeypot"] { font-size: 0.6875rem; }
   .nav[data-face="ssh-honeypot"] nav { gap: 13px; }
 }
 @media (max-width: 1100px) { .chapter .session { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .nav { flex-wrap: wrap; gap: 0; }
   .nav[data-face="ssh-honeypot"] { font-size: 0.8125rem; }
   .nav-toggle { display: block; }
@@ -319,6 +318,17 @@ html:not(.js) .chat-tabs { display: none; }
 .exchange h2 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; transform-origin: 0 100%; }
 .exchange .is-me { transform-origin: 100% 100%; }
 .how > .btn { margin-top: 56px; }
+
+/* Stack: a label, then what goes under it, the same split as the chat. */
+.stack-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 56px; padding-block: 22px; border-top: 1px solid rgb(16 26 61 / 0.16); }
+.stack-list dt { color: var(--quiet); font-weight: 500; }
+.stack-list .tool { display: inline-flex; align-items: center; gap: 12px; }
+.stack-list .tool img { width: 24px; height: 24px; flex: none; }
+.stack-list .ongoing { flex-direction: column; gap: 10px; }
+.stack-list .ongoing strong { font-weight: 600; }
+.stack-list .ongoing span, .stack-list .more { color: var(--quiet); font-weight: 400; }
+.stack-list dd ul { display: flex; flex-wrap: wrap; gap: 14px 32px; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); font-weight: 500; }
+@media (max-width: 760px) { .stack-list > div { grid-template-columns: minmax(0, 1fr); } }
 .typing { position: absolute; right: 0; align-self: flex-end; display: flex; gap: 6px; padding: 16px 18px; border-radius: 11px 11px 3px 11px; background: var(--blue); }
 .typing[hidden] { display: none; }
 .typing i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: dot 0.9s infinite ease-in-out; }
@@ -426,7 +436,6 @@ html:not(.js) .chat-tabs { display: none; }
 .footer h2 { font-size: clamp(2.25rem, 5.4vw, 5rem); max-width: 13em; line-height: 1.12; }
 .footer ul { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: 40px; font-size: 1.1875rem; font-weight: 500; }
 .footer a { display: inline-block; padding: 8px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; transition: background-size 0.35s var(--out); }
-.footer .plain { padding: 8px 0; }
 .footer .fine { margin-top: 28px; max-width: 34em; opacity: 0.78; }
 .footer .fine a { padding: 0; background-position-y: 100%; }
 @media (hover: hover) { .footer a:hover { background-size: 0 2px; background-position: 100% 100%; } }

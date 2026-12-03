@@ -6,6 +6,7 @@ import { useMotionOn } from "../motion";
 const items = [
   ...Object.values(projects).map((p) => ({ to: `/${p.slug}`, label: p.name })),
   { to: "/how-i-work", label: "How I work" },
+  { to: "/stack", label: "Stack" },
 ];
 
 export function Nav() {

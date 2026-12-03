@@ -8,8 +8,6 @@ export const person = {
   email: "m.elmorshedy635@gmail.com",
   linkedin: "https://www.linkedin.com/in/mohamed-elmorshedy",
   github: "https://github.com/mosalah-77",
-  // The file lives in public/. Set to null to show the button without a file.
-  cv: "/mohamed-elmorshedy-cv.pdf" as string | null,
   intro:
     "Junior web developer in Cairo, available for a fully remote role in development, technical support or software implementation.",
 };
@@ -154,6 +152,27 @@ export const answers: QA[] = [
       "Arabic is my first language and my English is fluent.",
     ],
   },
+];
+
+/** The Stack page: what I work with, as icons from Simple Icons (public/icons), then what's in progress. */
+type Tool = { name: string; icon: string };
+export const stack: { label: string; items: Tool[] }[] = [
+  { label: "Languages", items: [{ name: "TypeScript", icon: "typescript" }, { name: "JavaScript", icon: "javascript" }, { name: "HTML", icon: "html5" }, { name: "CSS", icon: "css" }, { name: "Python", icon: "python" }, { name: "SQL", icon: "sqlite" }, { name: "Dart", icon: "dart" }, { name: "C", icon: "c" }, { name: "C++", icon: "cplusplus" }] },
+  { label: "Frameworks", items: [{ name: "React", icon: "react" }, { name: "Next.js", icon: "nextdotjs" }, { name: "React Router", icon: "reactrouter" }, { name: "Vite", icon: "vite" }, { name: "Node.js", icon: "nodedotjs" }, { name: "Flutter", icon: "flutter" }, { name: "Tauri", icon: "tauri" }, { name: "Drizzle", icon: "drizzle" }] },
+  { label: "Platforms", items: [{ name: "Cloudflare Workers", icon: "cloudflareworkers" }, { name: "Supabase", icon: "supabase" }, { name: "Docker", icon: "docker" }, { name: "Android", icon: "android" }, { name: "WordPress", icon: "wordpress" }, { name: "Bricks Builder", icon: "bricks" }] },
+  { label: "Building with", items: [{ name: "T3 Code", icon: "t3" }, { name: "Claude Code", icon: "claude" }, { name: "Codex", icon: "openai" }, { name: "Git", icon: "git" }, { name: "GitHub", icon: "github" }, { name: "GitHub Actions", icon: "githubactions" }, { name: "ESLint", icon: "eslint" }] },
+  { label: "Work tools", items: [{ name: "Obsidian", icon: "obsidian" }, { name: "Figma", icon: "figma" }, { name: "Canva", icon: "canva" }, { name: "Airtable", icon: "airtable" }, { name: "HubSpot", icon: "hubspot" }, { name: "Salesforce", icon: "salesforce" }, { name: "Google Workspace", icon: "google" }, { name: "Trello", icon: "trello" }] },
+  { label: "Courses", items: [{ name: "The Odin Project", icon: "theodinproject" }, { name: "ALX AI Career Essentials", icon: "alx" }] },
+  { label: "Learning now", items: [{ name: "n8n", icon: "n8n" }, { name: "Hugging Face", icon: "huggingface" }, { name: "PyTorch", icon: "pytorch" }, { name: "Rust", icon: "rust" }] },
+];
+
+export const ongoing: { name: string; note?: string; to?: string }[] = [
+  { name: "FixCity", note: "rebuilding the graduation project", to: "/fixcity" },
+  { name: "Oriel & Reed", note: "a redesign and rebuild", to: "/oriel-and-reed" },
+  { name: "Lodestar", note: "a space-themed life dashboard that keeps track of all your projects" },
+  { name: "Head of design", note: "a Claude Code plugin that picks the right design skill for each job" },
+  { name: "CRM cleanup tool", note: "an n8n workflow that tidies Airtable and HubSpot records" },
+  { name: "My own small model", note: "fine-tuning an open-weights model to sort FixCity reports" },
 ];
 
 /** A page whose title is set in its own typeface asks for the file early, so the title doesn't change face after it shows. */
