@@ -12,7 +12,7 @@ export const person = {
     "Web developer and AI product builder in Cairo. Available for fully remote roles, B2B contracts and freelance projects.",
 };
 
-export const open = "Available for fully remote roles in development, technical support and software implementation, and for B2B contracts and freelance projects.";
+export const open = "Available for fully remote roles in development, AI product building and software implementation, and for B2B contracts and freelance projects.";
 
 /** How I work. Each answer takes the shape of what it says: steps, words, proof, or facts. */
 export type QA = { q: string; a?: string[]; steps?: string[]; proof?: { slug: string; figure: string; text: string }[]; facts?: [string, string][]; after?: string[] };
@@ -68,8 +68,8 @@ export const stack: { label: string; items: Tool[] }[] = [
 ];
 
 export const ongoing: { name: string; note?: string; slug?: string }[] = [
-  { name: "FixCity", note: "rebuilding the graduation project", slug: "fixcity" },
-  { name: "Oriel & Reed", note: "a redesign and rebuild", slug: "oriel-and-reed" },
+  { name: "FixCity", note: "version 2, a rebuild of the graduation project", slug: "fixcity" },
+  { name: "Oriel & Reed", note: "version 2, a redesign and rebuild", slug: "oriel-and-reed" },
   { name: "Lodestar", note: "a space-themed life dashboard that keeps track of all your projects" },
   { name: "Head of design", note: "a Claude Code plugin that picks the right design skill for each job" },
   { name: "My own small model", note: "fine-tuning an open-weights model to sort FixCity reports" },
@@ -89,6 +89,7 @@ export const pageTitle = (t?: string) =>
 
 const site = "https://portfolio.mosalah-77.workers.dev";
 
+const CARDS = 2; // raise it when a card in public/og changes: an app that has shown the old picture for an address keeps it
 /** A page's title and description, plus the tags that give its link a preview card when shared. */
 export const pageMeta = (path: string, card: string, description: string, title?: string) => [
   { title: pageTitle(title) },
@@ -97,9 +98,9 @@ export const pageMeta = (path: string, card: string, description: string, title?
   { property: "og:description", content: description },
   { property: "og:type", content: "website" },
   { property: "og:url", content: site + path },
-  { property: "og:image", content: `${site}/og/${card}.png` },
+  { property: "og:image", content: `${site}/og/${card}.png?${CARDS}` },
   { property: "og:image:width", content: "1200" },
   { property: "og:image:height", content: "627" },
   { name: "twitter:card", content: "summary_large_image" },
-  { name: "twitter:image", content: `${site}/og/${card}.png` },
+  { name: "twitter:image", content: `${site}/og/${card}.png?${CARDS}` },
 ];

@@ -161,7 +161,7 @@
 .is-oriel-and-reed .pictures { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; margin-top: 2.2em; }
 .is-oriel-and-reed .pictures img { grid-column: span 12; }
 .is-oriel-and-reed .pictures img + img { grid-column: span 7; }
-.is-oriel-and-reed .pictures img + img + img { grid-column: span 5; margin-top: 4vw; }
+.is-oriel-and-reed .pictures img + img + img { grid-column: span 5; align-self: stretch; height: 100%; object-fit: cover; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px clamp(12px, 4.4vw, 26px); border-bottom: 1px solid var(--rule); }
 .tabs button { padding: 10px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; font: 500 clamp(1rem, 4.6vw, 1.2rem)/1.2 "Bodoni Moda", serif; color: var(--quiet); transition: color 0.25s, border-color 0.25s; }
 .tabs button:hover { color: var(--text); }
@@ -175,7 +175,7 @@
 .viewer { margin: auto; width: fit-content; max-width: min(92vw, 1100px); border: 0; background: #f4f0e7; color: #40442f; font-family: "Hanken Grotesk", sans-serif; }
 .viewer ::selection { background: #40442f; color: #f4f0e7; }
 .viewer::backdrop { background: rgb(40 42 30 / 0.78); }
-.viewer img { width: auto; max-width: 100%; max-height: 78svh; }
+.viewer img { display: block; width: min(92vw, 1100px, 78svh * var(--ratio)); background: center / cover no-repeat; } /* its place is there before the picture is, with the small one in it */
 .viewer div { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
 .viewer .chip { border-color: #40442f; }
 .viewer .chip:hover { background: #40442f; color: #f4f0e7; }

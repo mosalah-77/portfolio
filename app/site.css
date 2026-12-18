@@ -125,6 +125,7 @@ canvas, .drop { display: none; }
 .fly .flight .stop.on { pointer-events: auto; }
 .fly .flight .ready .pic::before, .fly .flight .ready .pic img { opacity: 0; transition: opacity 0s 0.5s; } /* once the drawn one is there */
 .fly .flight .space:not(.ready) .stop:not(.on), .fly .flight .stop:not(.on) .pic { visibility: hidden; }
+.fly .flight:not(.on) .all { visibility: hidden; } /* until flight.ts has put it in its place, it would lie under the name */
 .fly .flight .held { cursor: none; } /* the glass is the pointer */
 .kept, .fly .flight .kept { display: block; opacity: 1; position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .fly .flight .drop:not([hidden]) { display: block; position: absolute; border-radius: 50%; }
@@ -283,11 +284,11 @@ dt { font-weight: 600; }
 .log b { color: var(--accent); font-weight: 500; }
 .log i { font-style: normal; }
 .log .dim { opacity: 0.16; } /* not reached yet; see project.tsx */
-.next { position: relative; z-index: 1; padding: var(--edge); background: var(--room); }
-.next .card { --side: clamp(22px, 2.6vw, 56px); --top: clamp(28px, 3.4vw, 72px); height: clamp(260px, 46vh, 620px); }
-.next .card b { font-size: clamp(2.5rem, 4.9vw, 6rem); line-height: 1; }
-.next .card .label { padding: clamp(22px, 2.6vw, 56px); gap: 0.7em; font-weight: 500; max-width: 48%; }
-.next .card .pic { --wide: 44cqw; }
+nav.next { position: relative; z-index: 1; padding: var(--edge); background: var(--room); }
+nav.next .card { --side: clamp(22px, 2.6vw, 56px); --top: clamp(28px, 3.4vw, 72px); height: clamp(260px, 46vh, 620px); }
+nav.next .card b { font-size: clamp(2.5rem, 4.9vw, 6rem); line-height: 1; }
+nav.next .card .label { padding: clamp(22px, 2.6vw, 56px); gap: 0.7em; font-weight: 500; max-width: 48%; }
+nav.next .card .pic { --wide: 44cqw; }
 .end { position: relative; z-index: 1; padding: clamp(56px, 13vh, 150px) var(--edge) clamp(40px, 8vh, 90px); background: var(--room); color: var(--pale); }
 .end > a { display: inline-block; margin-top: 2.4em; padding: 10px 0; font-weight: 600; text-underline-offset: 5px; white-space: nowrap; }
 
@@ -379,10 +380,10 @@ body:has(.sheet) .plain > :not(canvas) { transition: none; }
   .reading .part > h2 { position: static; }
   .part:not(.how) dl > div { grid-template-columns: minmax(0, 1fr); }
   .pictures { grid-template-columns: minmax(0, 1fr); }
-  .next .card { --side: 22px; --top: 150px; height: 320px; }
-  .next .card .label { max-width: none; }
-  .next .card .pic { --wide: calc(100cqw - 2 * var(--side)); }
-  .next .card b { font-size: clamp(2rem, 10vw, 4rem); }
+  nav.next .card { --side: 22px; --top: 150px; height: 320px; }
+  nav.next .card .label { max-width: none; }
+  nav.next .card .pic { --wide: calc(100cqw - 2 * var(--side)); }
+  nav.next .card b { font-size: clamp(2rem, 10vw, 4rem); }
 }
 /* The name and the four links on one line, on every phone */
 @media (max-width: 480px) {

@@ -21,6 +21,21 @@ type Points = [x: number, y: number][];
 export const Chip = ({ go, ...props }: { go?: boolean } & React.ComponentProps<"button">) => <button type="button" className={go ? "chip go" : "chip"} {...props} />;
 const Says = ({ children }: { children: string }) => <p className="says-line" aria-live="polite">{children}</p>;
 
+/**
+ * A press can take away the button that was pressed, and the keyboard's place with it. This puts it on the first button that came instead,
+ * as soon as there is one. Spread it on the box the buttons are in.
+ */
+export function useKept() {
+  const box = useRef<HTMLDivElement>(null), had = useRef(false);
+  useEffect(() => {
+    if (!had.current) return;
+    if (document.activeElement !== document.body) return void (had.current = false); // it is somewhere already
+    const next = box.current?.querySelector<HTMLElement>("button:not(:disabled)");
+    if (next) { next.focus({ preventScroll: true }); had.current = false; }
+  });
+  return { ref: box, onClickCapture: () => { had.current = box.current!.contains(document.activeElement); } };
+}
+
 /** The three steps. The one that is being shown is marked, and pressing one shows it. */
 export const Steps = ({ steps, at, pick }: { steps: string[]; at: number; pick?(n: number): void }) => (
   <ol className="steps">{steps.map((s, n) => <li key={s} aria-current={n === at ? "step" : undefined}>{pick ? <button type="button" onClick={() => pick(n)}>{s}</button> : <p>{s}</p>}</li>)}</ol>
@@ -53,7 +68,7 @@ const Fitting: Try = ({ steps }) => {
       last = now;
       if (b.playing && !mine) p.current = STARTS[0]; // they handed it back
       mine = b.playing;
-      if (mine) {
+      if (mine && !fit.current!.contains(document.activeElement)) { // with the keyboard inside it, the sample waits: moving on would take the tile away from under it
         if (p.current >= 1) { rest += dt; if (rest > 5000) { rest = 0; p.current = STARTS[0]; } } else p.current = Math.min(1, p.current + dt / LENGTH);
         b.play(p.current);
       }
@@ -96,7 +111,7 @@ function Brief({ pick }: { pick(n: number): void }) {
   const [answers, setAnswers] = useState<string[]>([]);
   const [approved, setApproved] = useState(false);
   const [says, setSays] = useState("");
-  const log = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null), kept = useKept();
   const n = answers.length, all = n === asks.length;
   useEffect(() => { log.current!.scrollTop = log.current!.scrollHeight; }, [n]);
   const answer = (a: string) => { setAnswers([...answers, a]); setSays(`Saved as version ${n + 1}.`); pick(0); };
@@ -119,7 +134,7 @@ function Brief({ pick }: { pick(n: number): void }) {
             {asks.slice(0, n + 1).map((q, k) => [<p key={q.ask}>{q.ask}</p>, answers[k] && <p key={`${q.ask} answer`} className="me">{answers[k]}</p>])}
           </div>
           <div className="sp-composer">
-            <div className="chips">
+            <div className="chips" {...kept}>
               {!all && asks[n].answers.map((a) => <Chip key={a} onClick={() => answer(a)}>{a}</Chip>)}
               {all && !approved && <Chip onClick={() => { setSays(`Turned back. The server already has version ${n}.`); pick(1); }}>Send the same save again</Chip>}
               {all && !approved && <Chip go onClick={() => { setSays(`Approved. The handoff reads version ${n}.`); setApproved(true); pick(2); }}>{`Approve version ${n}`}</Chip>}
@@ -159,14 +174,14 @@ function Rooms({ pick }: { pick(n: number): void }) {
       </div>
       <div className="thumbs">
         {shown.map((p) => (
-          <button key={p.title} type="button" onClick={() => { setOpen(p); viewer.current!.showModal(); pick(2); }} aria-label={`Open ${p.title}`}>
+          <button key={p.title} type="button" onPointerEnter={() => { new Image().src = `/img/${p.name}.webp`; }} onClick={() => { setOpen(p); viewer.current!.showModal(); pick(2); }} aria-label={`Open ${p.title}`}>
             <img src={`/img/${p.name}-small.webp`} width={p.width} height={p.height} alt="" loading="lazy" /><span>{p.title}</span>
           </button>
         ))}
       </div>
       <Says>{`${shown.length} of 4 photos shown.`}</Says>
       <dialog ref={viewer} className="viewer" aria-label={open.title} onClick={(e) => { if (e.target === e.currentTarget) viewer.current!.close(); }}>
-        <img src={`/img/${open.name}.webp`} width={open.width} height={open.height} alt={open.title} loading="lazy" />
+        <img key={open.name} src={`/img/${open.name}.webp`} width={open.width} height={open.height} alt={open.title} loading="lazy" style={{ "--ratio": open.width / open.height, backgroundImage: `url(/img/${open.name}-small.webp)` } as React.CSSProperties} />
         <div><p>{open.title}</p><button type="button" className="chip" onClick={() => viewer.current!.close()}>Close</button></div>
       </dialog>
     </div>
@@ -213,7 +228,7 @@ const weak = new Set(["123456", "12345678", "password", "admin", "root", "toor"]
 const replies = new Map([["whoami", "root"], ["cat /etc/shadow", "cat: /etc/shadow: No such file or directory"], ["pwd", "/root"], ["hostname", "ubuntu"], ["ls", ""]]);
 type Entry = { id: number; kind: string; text: string; note?: string };
 function Shell({ pick }: { pick(n: number): void }) {
-  const input = useId(), count = useRef(2);
+  const input = useId(), count = useRef(2), kept = useKept();
   const [inside, setInside] = useState(false);
   const [seen, setSeen] = useState([{ id: 0, text: "$ ssh -p 2222 root@127.0.0.1" }]);
   const [log, setLog] = useState<Entry[]>([{ id: 1, kind: "ready", text: "listening on 127.0.0.1:2222" }]);
@@ -251,7 +266,7 @@ function Shell({ pick }: { pick(n: number): void }) {
           <ol aria-live="polite">{log.map((e) => <li key={e.id}><b>{e.kind}</b> {e.text}{e.note && <i> {e.note}</i>}</li>)}</ol>
         </figure>
       </div>
-      <div className="chips">{(inside ? ["whoami", "cat /etc/shadow", "sudo reboot", "exit"] : ["nope", "letmein", "123456", "toor"]).map((t) => <Chip key={t} onClick={() => run(t)}>{t}</Chip>)}</div>
+      <div className="chips" {...kept}>{(inside ? ["whoami", "cat /etc/shadow", "sudo reboot", "exit"] : ["nope", "letmein", "123456", "toor"]).map((t) => <Chip key={t} onClick={() => run(t)}>{t}</Chip>)}</div>
       <p className="note">A redrawing of the decoy for this page. Type a password, or press one. Nothing you type leaves your browser.</p>
     </div>
   );

@@ -11,7 +11,8 @@ export const links = () => [{ rel: "icon", href: "/favicon.svg", type: "image/sv
 // Runs before the first paint. Without it, or on a very short screen, the front page is a plain list.
 // An address typed with capitals (/FixCity) goes to the page itself, always on this site (a full address, so //other.site can't lead away): Cloudflare answers it with the "not found" page, while the router would open the project on top.
 // "bends": Chromium, the one engine that can bend what lies behind the header glass (see Bend)
-const flag = `matchMedia("(min-height: 480px)").matches&&document.documentElement.classList.add("fly");"userAgentData"in navigator&&document.documentElement.classList.add("bends");let u=new URL(location.href);u.pathname=u.pathname.toLowerCase().replace(/^[/]+/,"/");u.href!==location.href&&location.replace(u.href)`;
+// If the front page's own scripts fail to load, or six seconds pass without them, "fly" comes off again and the page is that plain list: without them nothing would put the list in its place or show a project.
+const flag = `{const d=document.documentElement;if(matchMedia("(min-height: 480px)").matches){d.classList.add("fly");const plain=()=>{document.querySelector(".flight:not(.on)")&&d.classList.remove("fly")};addEventListener("error",e=>{(e.target.tagName==="SCRIPT"||e.target.rel==="modulepreload")&&plain()},true);setTimeout(plain,6000)}}"userAgentData"in navigator&&document.documentElement.classList.add("bends");let u=new URL(location.href);u.pathname=u.pathname.toLowerCase().replace(/^[/]+/,"/");u.href!==location.href&&location.replace(u.href)`;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Chip, Steps } from ".";
+import { Chip, Steps, useKept } from ".";
 
 // CRM Cleanup, drawn like the tool itself: two records, joined by wires into one, on their way to the two systems.
 // The people are from the tool's own made-up list B, and the log says what the real run said.
@@ -66,10 +66,10 @@ export function Cleanup({ steps }: { steps: string[] }) {
   const [at, setAt] = useState(0); // the pair on screen
   const [same, setSame] = useState<Pair[]>([]);
   const [phase, setPhase] = useState<"review" | "ready" | "writing" | "crashed" | "written" | "undoing">("review");
-  const [crash, setCrash] = useState(true);
+  const [crash, setCrash] = useState(false);
   const [written, setWritten] = useState(0);
   const [log, setLog] = useState<Line[]>([]);
-  const box = useRef<HTMLDivElement>(null), run = useRef(0), lines = useRef(0);
+  const box = useRef<HTMLDivElement>(null), run = useRef(0), lines = useRef(0), kept = useKept();
   const review = phase === "review", pair = pairs[at], all = same.length, live = phase === "writing" || phase === "undoing";
   const wires = useWires(box, review ? [[".in .node:first-child", ".mid .node"], [".in .node + .node", ".mid .node"], [".mid .node", ".out .node:first-child"], [".mid .node", ".out .node + .node"]] : [[".in .node", ".mid .node"], [".mid .node", ".out .node:first-child"], [".mid .node", ".out .node + .node"]], `${phase} ${at}`);
   useEffect(() => () => { run.current = -1; }, []);
@@ -145,7 +145,7 @@ export function Cleanup({ steps }: { steps: string[] }) {
           </div>
         </div>
         <div className="console">
-          <div className="chips">
+          <div className="chips" {...kept}>
             {review && <><Chip go onClick={() => decide(true)}>Same student</Chip><Chip onClick={() => decide(false)}>Different students</Chip></>}
             {phase === "ready" && all > 0 && <><Chip go onClick={() => write()}>{`Write ${all} ${all === 1 ? "match" : "matches"}`}</Chip><label className="tick"><input type="checkbox" checked={crash} onChange={(e) => setCrash(e.target.checked)} /> Crash n8n halfway</label></>}
             {phase === "crashed" && <Chip go onClick={() => write(true)}>Restart n8n</Chip>}

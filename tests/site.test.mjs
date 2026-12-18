@@ -96,3 +96,27 @@ test("every inline script parses, and the one that fixes capitals stays on this 
     assert.equal(went, to && `https://site.example${to}`, from);
   }
 });
+
+test("the front page becomes a plain list when its scripts fail, and stays as it is once they run", () => {
+  const fix = html("").match(/<script>([^<]*toLowerCase[^<]*)<\/script>/)[1];
+  const run = (started) => {
+    const classes = new Set(), heard = [], timers = [];
+    const document = { documentElement: { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } }, querySelector: () => (started() ? null : {}) };
+    const location = { href: "https://site.example/", replace() {} };
+    new Function("location", "matchMedia", "document", "addEventListener", "setTimeout", fix)(location, () => ({ matches: true }), document, (type, fn) => heard.push([type, fn]), (fn) => timers.push(fn));
+    return { classes, error: heard.find(([type]) => type === "error")[1], timer: timers[0] };
+  };
+  const failed = run(() => false);
+  assert.ok(failed.classes.has("fly"));
+  failed.error({ target: {} }); // an error of the page's own, not of a file
+  assert.ok(failed.classes.has("fly"));
+  failed.error({ target: { tagName: "SCRIPT" } });
+  assert.ok(!failed.classes.has("fly"), "a script that fails to load");
+  const slow = run(() => false);
+  slow.timer();
+  assert.ok(!slow.classes.has("fly"), "scripts that never come");
+  const fine = run(() => true);
+  fine.timer();
+  fine.error({ target: { tagName: "SCRIPT" } });
+  assert.ok(fine.classes.has("fly"), "the page has started");
+});

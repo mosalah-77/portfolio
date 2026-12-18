@@ -28,6 +28,7 @@ export default function Home() {
     if (!document.documentElement.classList.contains("fly")) return;
     const f = fly(root.current!, projects, ROOM);
     flight.current = f;
+    root.current!.classList.add("on"); // the list can be seen from here on; see the flag in root.tsx
     if (!opened && !location.hash && scrollY < 10) f.open();
     opened = true;
     passage.close(root.current!); // back from a project, its page goes into its card again
