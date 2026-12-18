@@ -1,0 +1,251 @@
+@import "./board.css";
+@keyframes come { from { opacity: 0; transform: translateY(16px); } }
+
+/* How it works: something to try, a line drawing that follows along, and the three steps under them. */
+.part.how { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: clamp(22px, 3.4vh, 44px); border-top: 0; }
+.reading .how > h2 { position: static; }
+.hint { max-width: none; margin-top: 0.5em; color: var(--quiet); }
+.try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px clamp(18px, 3vw, 64px); align-items: center; margin-top: clamp(18px, 3vh, 36px); }
+.try > * { min-width: 0; }
+.drawing { aspect-ratio: 5 / 4; max-height: 60svh; justify-self: center; width: min(100%, 75svh); user-select: none; -webkit-user-select: none; --hairline-plate: var(--paper); --hairline-hi: var(--text); --hairline-edge: color-mix(in srgb, var(--text) 58%, var(--paper)); --hairline-mid: color-mix(in srgb, var(--text) 40%, var(--paper)); --hairline-lo: color-mix(in srgb, var(--text) 20%, var(--paper)); }
+.drawing svg { width: 100%; height: 100%; }
+.demo { font-size: 1rem; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2.4vw, 48px); counter-reset: step; }
+.try > .steps { grid-column: 1 / -1; }
+.steps li { counter-increment: step; display: grid; }
+.steps li > * { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); align-content: start; width: 100%; max-width: none; padding: 13px 0; border-top: 2px solid var(--rule); color: var(--quiet); line-height: 1.45; transition: color 0.3s, border-color 0.3s; }
+.steps li > *::before { content: counter(step); font-weight: 700; }
+.steps button:hover { color: var(--text); }
+.steps [aria-current] > * { border-color: var(--accent); color: var(--text); }
+.steps [aria-current] > *::before { color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chip { padding: 10px 14px; border: 1px solid var(--rule); border-radius: 6px; font-weight: 500; line-height: 1.2; transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.1s; }
+.chip:hover, .chip[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--paper); }
+.chip.go { border-color: var(--accent); background: var(--accent); color: var(--paper); font-weight: 600; }
+.chip.go:hover { opacity: 0.88; }
+.chip:active { transform: scale(0.97); }
+.says-line { min-height: 1.5em; font-weight: 500; }
+
+/* The mattress agent: its own white page and blue, and its screens big enough to use */
+.fitting { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); align-items: stretch; }
+.fitting .fit { aspect-ratio: 1180 / 720; border-radius: 6px; }
+.beside { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.beside .drawing { width: 100%; max-height: 32svh; }
+.beside .steps { grid-template-columns: minmax(0, 1fr); }
+.is-mattress-fitting-agent dt { color: var(--accent); }
+.is-mattress-fitting-agent .spec + .part ::selection { background: #14293a; color: var(--prize); }
+.fit ::selection { background: #1e557a; color: #fff; }
+.is-mattress-fitting-agent .spec + .part { margin: 0; padding-inline: var(--edge); border-top: 0; background: var(--prize); color: #14293a; --quiet: #33475a; }
+.is-mattress-fitting-agent .spec + .part + .part { border-top: 0; }
+.is-mattress-fitting-agent .spec + .part dl { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 16px 5vw; }
+.is-mattress-fitting-agent .spec + .part dl > div { display: block; padding: 0; border: 0; }
+.is-mattress-fitting-agent .spec + .part dt { font-size: clamp(3.4rem, 6.4vw, 8rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.03em; }
+.is-mattress-fitting-agent .spec + .part dd { max-width: 11em; line-height: 1.35; font-weight: 500; }
+.is-mattress-fitting-agent .spec ~ .part:not(.spec + .part) dl > div { grid-template-columns: 0.9em minmax(0, 4fr) minmax(0, 7fr); column-gap: 1em; }
+.is-mattress-fitting-agent .spec ~ .part:not(.spec + .part) dl > div::before { content: ""; width: 0.7em; height: 0.36em; margin-top: 0.42em; border: solid var(--accent); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+
+/* CRM Cleanup: the dotted ground, nodes and coral wires of the workflow behind it */
+.is-crm-cleanup .reading { background: radial-gradient(circle, rgb(255 255 255 / 0.09) 1px, transparent 1.4px) 0 0 / 20px 20px var(--paper); }
+.cleanup { grid-template-columns: minmax(0, 1fr); }
+.crm { display: grid; gap: 18px; }
+.crm-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 40px; }
+.crm-top p { max-width: none; color: var(--quiet); }
+.crm-top p b { display: block; color: var(--text); font-size: 1.3em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+.crm-top ol { display: flex; flex-wrap: wrap; gap: 6px; }
+.crm-top li { padding: 5px 11px; border: 1px solid var(--rule); border-radius: 5px; font-size: 0.875rem; color: var(--quiet); background: #241b1b; }
+.crm-top li.now { border-color: var(--accent); color: var(--text); }
+.crm-top li.yes { background: #17342a; border-color: #2f6a52; color: #b9ecd3; }
+.crm-top li.no { text-decoration: line-through; }
+.flow { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.8fr); gap: clamp(34px, 6vw, 130px); align-items: center; min-height: 20.5em; }
+.flow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.flow path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.flow.live path { stroke-dasharray: 7 7; animation: run 0.5s linear infinite; }
+@keyframes run { to { stroke-dashoffset: -14; } }
+.flow > div { position: relative; display: grid; gap: 16px; }
+.node { padding: 12px 14px 13px; border: 1px solid #4a3a39; border-radius: 8px; background: #241b1b; font-size: 0.875rem; line-height: 1.4; animation: come 0.35s var(--out); }
+.node.one { border-color: var(--accent); background: #2c1d1b; }
+.node h3 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600; }
+.node h3 > span:last-child:not(.mark) { font-weight: 500; color: var(--quiet); }
+.mark { display: inline-flex; align-items: center; gap: 8px; }
+.mark img { width: 20px; height: 20px; }
+.node dl > div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 8px; padding: 3px 0; border: 0; }
+.node dt { font-weight: 400; color: var(--quiet); }
+.node dd { color: var(--text); overflow-wrap: anywhere; text-align: left; }
+.node dd.same { width: fit-content; max-width: 100%; margin-left: -5px; padding: 0 5px; border-radius: 4px; background: var(--accent); color: #1c1415; font-weight: 600; }
+.node li { padding: 2px 0; }
+.node li.yes { color: #b9ecd3; }
+.node li.yes::after { content: " written"; }
+.bar-line { height: 3px; margin-bottom: 8px; border-radius: 2px; background: #4a3a39; }
+.bar-line i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: 0 50%; transition: transform 0.5s var(--out); }
+.tick { display: inline-flex; align-items: center; gap: 8px; padding: 10px 6px; cursor: pointer; }
+.tick input { width: 17px; height: 17px; accent-color: var(--accent); }
+.console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 14px clamp(34px, 6vw, 130px); align-items: start; }
+.crm .chips { min-height: 44px; }
+.crm .chip { background: #241b1b; }
+.crm .chip:hover { background: var(--text); }
+.crm .chip.go { background: var(--accent); }
+.busy { color: var(--quiet); }
+.run { min-height: 9.9em; padding: 10px 14px; border: 1px solid #4a3a39; border-radius: 8px; background: #120d0d; font: 400 0.8125rem/1.6 "JetBrains Mono", monospace; color: #d8cbc4; }
+.run li + li { margin-top: 2px; }
+.run .hot { color: var(--accent); }
+.run .good { color: #8fdcb8; }
+.run .empty { color: #a39690; }
+.is-crm-cleanup .part:not(.how) > h2 span { position: relative; display: inline-block; padding: 0.4em 0.65em 0.45em; border: 1px solid #4a3a39; border-radius: 8px; background: #241b1b; font-size: 0.82em; }
+.is-crm-cleanup .part:not(.how) > h2 span::after { content: ""; position: absolute; left: 100%; top: 50%; width: 2.4vw; height: 2.5px; background: var(--accent); }
+.is-crm-cleanup .part:not(.how) > div { padding: 1.2em 1.4em 1.3em; border: 1px solid #4a3a39; border-radius: 8px; background: #1e1717; }
+.is-crm-cleanup .part { border-top: 0; padding-block: clamp(16px, 2.6vh, 34px); }
+.is-crm-cleanup .part:not(.how) dt { color: var(--accent); }
+
+/* Samepage: its questions are the headings, in the chat's own bubbles */
+.is-samepage .part > h2 span { position: relative; display: inline-block; padding: 0.4em 0.6em 0.45em; border-radius: 8px 8px 8px 0; background: #fff; box-shadow: 0 0 0 1px #d5e0f2; }
+.is-samepage .part > h2 span::after { content: ""; position: absolute; left: -1px; top: 100%; width: 14px; height: 10px; clip-path: polygon(0 0, 100% 0, 0 100%); background: #fff; filter: drop-shadow(0 1px 0 #d5e0f2); }
+.is-samepage .part.how > h2 { margin-bottom: 14px; }
+/* Samepage's own client screen, smaller: its tokens and layout are from that app's DESIGN.md */
+.brief { --sp-ink: #0f1b40; --sp-quiet: #56628a; --sp-line: #d7e2f3; --sp-me: #2553cc; --sp-accent: #1b62d6; --sp-sky: #8fd0ff; --sp-soft: #dcedff; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 8px; background: #fff; color: var(--sp-ink); box-shadow: 0 0 0 1px var(--sp-line), 0 1px 2px rgb(15 27 64 / 0.08), 0 18px 36px -24px rgb(15 27 64 / 0.4); }
+.sp-top { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--sp-line); }
+.sp-mark { flex: none; width: 19px; height: 16px; border-radius: 5px 5px 5px 1px; background: linear-gradient(#fff, #fff) 4px 5px / 9px 1.5px no-repeat, linear-gradient(#fff, #fff) 4px 9px / 6px 1.5px no-repeat, var(--sp-me); }
+.sp-name { font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.sp-project { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 10px; line-height: 1.25; }
+.sp-project i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--sp-me); color: #fff; font-size: 0.6875rem; font-style: normal; font-weight: 600; }
+.sp-project b { display: block; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.sp-project small { display: block; color: var(--sp-quiet); font-size: 0.8125rem; }
+.sp-seat { flex: none; display: flex; margin-left: auto; padding: 3px; border-radius: 7px; background: #eef4fc; color: var(--sp-quiet); font-size: 0.8125rem; font-weight: 600; }
+.sp-seat span { padding: 5px 10px; border-radius: 5px; transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.sp-seat .on { background: #fff; color: var(--sp-ink); box-shadow: 0 0 0 1px var(--sp-line); }
+.sp-body { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; }
+.sp-thread { display: grid; min-width: 0; background: #eef4fc; }
+.chat { display: grid; align-content: start; gap: 8px; height: 15em; overflow: auto; padding: 14px 14px 10px 50px; }
+.chat p { position: relative; justify-self: start; max-width: 88%; margin: 1px; padding: 9px 13px; border-radius: 11px 11px 11px 3px; background: #fff; line-height: 1.4; animation: come 0.35s var(--out); }
+.chat p:not(.me)::before { content: "VV" / ""; position: absolute; left: -38px; bottom: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sp-sky); color: var(--sp-ink); font-size: 0.6875rem; font-weight: 600; }
+.chat p:not(.me) { font-size: 1.125rem; font-weight: 450; line-height: 1.3; } /* every studio message, the greeting too, in one style */
+.chat p.me { justify-self: end; border-radius: 11px 11px 3px 11px; background: var(--sp-me); color: #fff; }
+.chat p.me::selection { background: #fff; color: var(--sp-me); }
+.sp-composer { display: grid; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--sp-line); background: #fff; }
+.brief .chips { min-height: 84px; align-content: start; }
+.brief .chip { border-color: var(--sp-line); border-radius: 7px; background: #fff; color: var(--sp-ink); }
+.brief .chip:hover { border-color: var(--sp-accent); background: #fff; color: var(--sp-accent); }
+.brief .chip.go, .brief .chip.go:hover { border-color: var(--sp-accent); border-radius: 6px; background: var(--sp-accent); color: #fff; }
+.brief .says-line { color: var(--sp-quiet); font-size: 0.875rem; }
+.sp-panel { display: grid; align-content: start; gap: 16px; padding: 12px; border-left: 1px solid var(--sp-line); }
+.sp-card { display: grid; gap: 4px; max-width: none; padding: 12px 13px 14px; border-radius: 9px; background: var(--sp-me); color: #fff; line-height: 1.35; }
+.sp-card small { font-size: 0.75rem; opacity: 0.85; }
+.sp-card b { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+.sp-card span { font-size: 0.8125rem; opacity: 0.9; }
+.sp-stages { display: grid; gap: 12px; color: var(--sp-quiet); font-size: 0.875rem; font-weight: 600; }
+.sp-stages > li { position: relative; padding-left: 24px; line-height: 1.3; transition: color 0.3s; }
+.sp-stages > li::before { content: ""; position: absolute; left: 0; top: 1px; box-sizing: border-box; width: 15px; height: 15px; border: 2px solid #c9d6ec; border-radius: 50%; transition: background 0.3s, border-color 0.3s; }
+.sp-stages > li.is-now { color: var(--sp-ink); }
+.sp-stages > li.is-now::before { border-color: var(--sp-accent); }
+.sp-stages > li.is-done::before { border-color: var(--sp-accent); background: var(--sp-accent); }
+.sp-stages ul { display: grid; gap: 7px; margin-top: 9px; font-weight: 400; }
+.sp-stages ul li { display: flex; align-items: center; gap: 8px; color: var(--sp-quiet); transition: color 0.3s; }
+.sp-stages ul li::before { content: "" / ""; flex: none; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 3px; background: #eef4fc; color: var(--sp-accent); font-size: 10px; font-weight: 700; transition: background 0.3s; }
+.sp-stages ul li.is-done { color: var(--sp-ink); }
+.sp-stages ul li.is-done::before { content: "\2713" / ""; background: var(--sp-soft); }
+.sp-stages ul li.is-now { color: var(--sp-ink); font-weight: 600; }
+.sp-stages ul li.is-now::before { background: var(--sp-accent); }
+@container (max-width: 560px) {
+  .sp-body { grid-template-columns: minmax(0, 1fr); }
+  .sp-panel { order: -1; padding: 10px 12px; border-left: 0; border-bottom: 1px solid var(--sp-line); }
+  .sp-card { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 12px; }
+  .sp-card b { font-size: 1.125rem; }
+  .sp-stages { display: none; }
+  .chat { height: 13em; }
+}
+@container (max-width: 400px) { .sp-name, .sp-project small { display: none; } .sp-project { margin-left: 0; } .chat { padding-left: 46px; } }
+.brief > .note { max-width: none; padding: 10px 16px; border-top: 1px solid var(--sp-line); color: var(--sp-quiet); }
+
+/* Oriel & Reed: a quiet page with its photographs hung on it */
+.is-oriel-and-reed dt { font-family: "Bodoni Moda", serif; font-weight: 500; font-size: 1.2em; line-height: 1.25; }
+.is-oriel-and-reed .part:not(.how) > h2 { font-size: clamp(2rem, 3.1vw, 4rem); line-height: 1.02; }
+.is-oriel-and-reed .pictures { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; margin-top: 2.2em; }
+.is-oriel-and-reed .pictures img { grid-column: span 12; }
+.is-oriel-and-reed .pictures img + img { grid-column: span 7; }
+.is-oriel-and-reed .pictures img + img + img { grid-column: span 5; margin-top: 4vw; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px clamp(12px, 4.4vw, 26px); border-bottom: 1px solid var(--rule); }
+.tabs button { padding: 10px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; font: 500 clamp(1rem, 4.6vw, 1.2rem)/1.2 "Bodoni Moda", serif; color: var(--quiet); transition: color 0.25s, border-color 0.25s; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-pressed="true"] { border-color: var(--text); color: var(--text); }
+.rooms { container-type: inline-size; display: grid; gap: 14px; }
+.thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; min-height: calc((100cqw - 12px) * 2 / 3 + 3em + 24px); } /* two rows, whatever the filter shows */
+.thumbs button { animation: come 0.4s var(--out); }
+.thumbs img { aspect-ratio: 3 / 2; object-fit: cover; transition: opacity 0.2s; }
+.thumbs button:hover img { opacity: 0.86; }
+.thumbs span { display: block; margin-top: 6px; }
+.viewer { margin: auto; width: fit-content; max-width: min(92vw, 1100px); border: 0; background: #f4f0e7; color: #40442f; font-family: "Hanken Grotesk", sans-serif; }
+.viewer ::selection { background: #40442f; color: #f4f0e7; }
+.viewer::backdrop { background: rgb(40 42 30 / 0.78); }
+.viewer img { width: auto; max-width: 100%; max-height: 78svh; }
+.viewer div { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+.viewer .chip { border-color: #40442f; }
+.viewer .chip:hover { background: #40442f; color: #f4f0e7; }
+
+/* FixCity: night blue and the gold of its buttons, with the four stages as a road */
+.is-fixcity .part dt { color: var(--accent); }
+.report { display: grid; gap: 14px; }
+.fc-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--quiet); }
+.fc-roles .chip { color: var(--text); }
+.fc-roles .chip[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--paper); }
+.fc-screen { display: grid; gap: 14px; padding: 16px 18px 18px; border: 1px solid #34506d; border-radius: 10px; background: #0f1f31; }
+.fc-top { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #2a4058; color: #a9b9cb; }
+.fc-top b { color: var(--accent); font-weight: 600; }
+.fc-screen h3 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+.stages, .is-fixcity .spec + .part dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.stages li { padding-top: 10px; border-top: 4px solid #34506d; line-height: 1.3; color: #a9b9cb; transition: color 0.4s, border-color 0.4s; }
+.stages li.lit { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.fc-screen .chip { justify-self: start; }
+.fc-screen .says-line { min-height: 3em; }
+.is-fixcity .spec + .part dl > div { display: block; padding: 14px 0 0; border-top: 4px solid var(--accent);transition: color 0.4s, border-color 0.4s; }
+.is-fixcity .spec + .part dl > .dim { border-color: #34506d; }
+.is-fixcity .spec + .part dl > .dim > * { color: #7e93ab; }
+.is-fixcity .spec + .part dl > div > * { transition: color 0.4s; }
+.is-fixcity .spec + .part dl dd { margin-top: 0.3em; }
+
+/* The honeypot: a terminal */
+.is-ssh-honeypot .reading { line-height: 1.7; font-size: 0.9375rem; }
+.is-ssh-honeypot .part > h2 { font-size: clamp(1.35rem, 1.75vw, 2.2rem); font-weight: 700; color: #fff; }
+.is-ssh-honeypot .part > h2 span::before { content: "$ "; color: #ff5c93; }
+.is-ssh-honeypot :is(.chip, .links a:first-child) { border-radius: 0; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+.is-ssh-honeypot .chip { border-color: transparent; background: #1a2238; color: var(--accent); }
+.is-ssh-honeypot .chip:hover { background: var(--accent); color: #0b0e17; }
+.is-ssh-honeypot dt { color: var(--accent); font-weight: 700; }
+.is-ssh-honeypot .spec dt { color: var(--quiet); font-weight: 500; }
+.is-ssh-honeypot .try { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.is-ssh-honeypot .log figure { min-width: 0; padding: 1em 1.2em 1.2em; border-top: 2px solid var(--accent); background: #111627; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.is-ssh-honeypot .log figure + figure { border-top-color: #ff5c93; }
+.is-ssh-honeypot .log figcaption::before { content: "// "; color: #ff5c93; }
+.log i { color: #ff8fb4; }
+.shell { display: grid; gap: 12px; }
+.shell .log { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); font-size: 0.8125rem; }
+.shell .log ol { display: flex; flex-direction: column; justify-content: flex-end; height: 15.3em; margin-top: 8px; overflow: hidden; }
+.shell .log li { overflow-wrap: anywhere; }
+.shell form { display: flex; flex-wrap: wrap; gap: 0 0.6em; font: 400 0.9rem/1.7 "JetBrains Mono", monospace; }
+.shell input { flex: 1 1 9ch; min-width: 9ch; border: 0; background: none; color: var(--accent); font: inherit; caret-color: var(--accent); }
+.shell form:focus-within { outline: 1px solid #34405f; outline-offset: 4px; }
+.shell input:focus { outline: 0; }
+/* Its dashboard, printed as text when the page opens and under the pointer after that; see stage/as-text.ts */
+.pic > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 0 100% 0); pointer-events: none; }
+.pic > .as-text-lens { position: absolute; left: 0; top: 0; border: 1px solid #4fe3f2; opacity: 0; pointer-events: none; }
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .try, .fitting, .is-ssh-honeypot .try { grid-template-columns: minmax(0, 1fr); }
+  .try:not(.fitting) > .drawing { display: none; } /* the steps mark the place on a phone */
+  .beside .drawing { display: none; }
+  .fitting .fit { aspect-ratio: auto; height: min(640px, 78svh); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .crm-top { display: grid; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .flow .out { grid-template-columns: 1fr 1fr; }
+  .flow > div { gap: 10px; }
+  .flow svg { display: none; }
+  .console { grid-template-columns: minmax(0, 1fr); }
+  .node { font-size: 0.8125rem; }
+  .is-crm-cleanup .part:not(.how) > h2 span::after { left: 1.2em; top: 100%; width: 2.5px; height: 17px; }
+  .is-crm-cleanup .part:not(.how) { gap: 16px; }
+  .is-mattress-fitting-agent .spec ~ .part:not(.spec + .part) dl > div { grid-template-columns: 1.4em minmax(0, 1fr); }
+  .is-mattress-fitting-agent .spec ~ .part:not(.spec + .part) dl dd { grid-column: 2; }
+  .stages, .is-fixcity .spec + .part dl { grid-template-columns: 1fr 1fr; }
+  .shell .log { grid-template-columns: minmax(0, 1fr); }
+  .shell .log ol { height: 8.5em; }
+  .shell input, .chip { font-size: 1rem; }
+}

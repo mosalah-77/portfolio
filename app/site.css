@@ -1,0 +1,422 @@
+@font-face { font-family: Figtree; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Redaction; src: url("/fonts/redaction-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/* The projects' own faces. */
+@font-face { font-family: Jost; src: url("/fonts/jost.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("/fonts/bodoni-moda-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Work Sans"; src: url("/fonts/work-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root { --room: #0c0d0f; --pale: #f1efea; --line: rgb(241 239 234 / 0.18); --edge: clamp(20px, 4vw, 72px); --bar: 4.625rem; --pill: 2.625rem; --prize: #f2deb0; --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --wall: var(--room) url("/img/wall.webp") 50% 50% / cover; } /* the wall out of focus, until it is drawn and where it can't be */
+@supports (width: round(1px, 1px)) { :root { --edge: round(clamp(20px, 4vw, 72px), 1px); --bar: round(4.625rem, 2px); --pill: round(2.625rem, 2px); } } /* glass that ends between two pixels gets a bright line there */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--room); font-size: clamp(100%, 0.95vw, 150%); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scrollbar-gutter: stable; }
+body { font: 400 1.0625rem/1.5 Figtree, Verdana, sans-serif; color: var(--pale); -webkit-font-smoothing: antialiased; }
+img, video { display: block; width: 100%; height: auto; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; letter-spacing: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+h1, h2, h3 { font-weight: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+/* Selected text: the colours of where it is, turned round */
+::selection { background: var(--ink, var(--pale)); color: var(--ground, var(--room)); }
+.reading ::selection { background: var(--accent); color: var(--paper); }
+/* A heading's lines lie so close that a solid colour behind one would cover the other. */
+:root :is(h1, h2)::selection, :root :is(h1, h2) ::selection { background: color-mix(in srgb, var(--accent, var(--ink, var(--pale))) 36%, transparent); color: currentColor; }
+:is(.button, .links a:first-child)::selection { background: var(--ground, var(--room)); color: var(--ink, var(--pale)); }
+:is(.award, .won, .prize)::selection, :is(.award, .won) ::selection { background: #14293a; color: var(--prize); }
+.end ::selection { background: var(--pale); color: var(--room); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+main:focus { outline: 0; }
+.skip { position: fixed; z-index: 30; left: 12px; top: 12px; padding: 12px 16px; background: var(--pale); color: var(--room); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* The header */
+.bar { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; gap: clamp(16px, 2.2vw, 36px); align-items: center; justify-content: flex-end; height: var(--bar); padding: 0 var(--edge); color: var(--pale); font-size: 0.9375rem; font-weight: 500; pointer-events: none; }
+.fly .bar { position: fixed; transition: transform 0.35s var(--out), opacity 0.2s, visibility 0.2s; }
+.fly .bar.down:is(:not(.on-home), .past):not(:has(:focus-visible)) { transform: translateY(-110%); }
+.bar a { pointer-events: auto; padding: 0.75rem 0; text-decoration: none; white-space: nowrap; }
+.bar a:hover, .links a:hover, .contact a:not(.button):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.bar .me { display: flex; }
+.bar .short { display: none; }
+/* Only the standard backdrop-filter is written here: the build adds Safari's older name, and drops the standard one if both are there. */
+.menu, .bar .me { height: var(--pill); align-items: center; }
+.menu { --gap: clamp(16px, 2vw, 32px); display: flex; padding: 0 calc(1.375rem - var(--gap) / 2); border-radius: 9px; }
+.menu a { padding: 0.75rem calc(var(--gap) / 2); } /* no gaps between them, for the pointer or the glass to fall through */
+.bar:not(.on-home) .menu, .bar.over .menu, .bar.past .menu, html:not(.fly) .bar .menu, body:has(.passage) .bar .menu { background: var(--g-tint); backdrop-filter: var(--g-filter); box-shadow: var(--g-edge); }
+/* The glass, written once for the menu and the plate behind the name: clear, lightly blurred, with light catching its top and left edges. */
+.bar { --g-tint: rgb(20 20 22 / 0.24); --g-filter: blur(4px) saturate(1.9) brightness(0.82); --g-edge: inset 1px 1px 0 rgb(255 255 255 / 0.55), inset -1px -1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 0 16px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.18), 0 8px 18px -10px rgb(0 0 0 / 0.45); }
+/* Over the text or the cards it darkens what is behind it more, so the words can still be read, on white too. */
+.bar.off:not(.on-home), .bar.past { --g-tint: rgb(20 20 22 / 0.34); --g-filter: blur(5px) saturate(1.9) brightness(0.66); }
+/* Over a pale page it is pale glass with dark words; root.tsx says when. */
+.bar.pale:not(.on-home) { --g-tint: rgb(255 255 255 / 0.12); --g-filter: blur(5px) saturate(1.4) brightness(1.02); --g-edge: inset 1px 1px 0 #fff, inset -1px -1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.3), inset 0 0 14px rgb(255 255 255 / 0.25), 0 0 0 1px rgb(23 34 43 / 0.08), 0 10px 28px -14px rgb(23 34 43 / 0.45); }
+/* Where the browser can (Chromium, root.tsx), the glass also bends what is behind it at the rim, like the drop on the front page */
+.bends .bar { --g-filter: url(#bend) saturate(1.9) brightness(0.82); }
+.bends .bar.off:not(.on-home), .bends .bar.past { --g-filter: url(#bend) blur(1px) saturate(1.9) brightness(0.66); }
+.bends .bar.pale:not(.on-home) { --g-filter: url(#bend) saturate(1.4) brightness(1.02); }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.bar.pale:not(.on-home) .menu { color: #17222b; }
+@media (prefers-reduced-transparency: reduce) { .bar .menu { background: #1b1c1f !important; color: var(--pale) !important; backdrop-filter: none !important; } }
+.menu, .bar .me { transition: opacity 0.3s, color 0.2s, background-color 0.2s; }
+body:has(.passage) .bar :is(.menu, .me) { transition: opacity 0.3s; }
+/* The name is written on the room in its own colour, in the face of the big name on the front page. Over the page's content it would have nothing under it, so it goes there. */
+.bar .me { margin-right: auto; font-family: Redaction, serif; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; color: var(--bar-ink, var(--pale)); }
+.fly .bar.on-home:not(.away) .me, .bar.past .me, .bar.off:not(.on-home) .me { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+/* Email me, at the end of the links, so it can be reached from any screen */
+.menu .cta { display: flex; align-items: center; justify-content: center; min-width: 6.2em; height: 2rem; margin: 0 calc((var(--pill) - 2rem) / 2 - 1.375rem + var(--gap) / 2) 0 calc(1.125rem - var(--gap) / 2); padding: 0 0.875rem; transition: transform 0.15s, opacity 0.2s; }
+.menu .cta:hover { text-decoration: none; }
+
+/* A project's first screen, the same at its stop on the front page, on its own page and in the passage between them */
+.scene { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4.6vw; align-items: center; min-height: 100vh; min-height: 100svh; padding: 60px var(--edge) 6svh; }
+.scene.flip { grid-template-columns: minmax(0, 1fr) auto; }
+.scene.flip > :is(.pic, .cut) { order: 1; }
+.pic { display: block; position: relative; }
+.scene .pic { --w: min(57vw, 66svh * var(--ratio)); width: var(--w); height: calc(var(--w) / var(--ratio)); }
+.scene .pic img { height: 100%; border-radius: 3px; }
+/* The glass it lies in */
+.scene .pic::before { content: ""; position: absolute; inset: -1.2vh; border-radius: 1.1vh; background: linear-gradient(155deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2) 22%, rgb(255 255 255 / 0.14) 70%, rgb(255 255 255 / 0.34)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 2px 1px -1px rgb(255 255 255 / 0.9), inset 2px 0 1px -1px rgb(255 255 255 / 0.4), inset 0 -2px 2px -1px rgb(255 255 255 / 0.45), 0 0.3vmin 0.6vmin rgb(0 0 0 / 0.22), 0 1.2vmin 2.4vmin -0.4vmin rgb(0 0 0 / 0.16), 0 3.4vmin 7vmin -1.6vmin rgb(0 0 0 / 0.22); }
+.scene .pic img { position: relative; }
+.words { position: relative; z-index: 1; font-family: var(--body, inherit); } /* over the shadow of the glass */
+.words > * + * { margin-top: 1em; }
+.words :is(h1, h2) { font-family: var(--face); font-weight: var(--weight); letter-spacing: var(--tracking); line-height: 1; font-size: clamp(2.5rem, 4.9vw, 6rem); }
+.words .built { font-weight: 600; }
+.award { width: fit-content; padding: 0.75em 1em 0.85em; border-radius: 7px; background: var(--prize); color: #14293a; line-height: 1.35; }
+.award b { display: block; font-size: 1.3em; line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; }
+.award span { display: block; margin-top: 0.3em; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+.words .links { margin-top: 1.6em; }
+.links a { padding: 0.6875rem 0; font-weight: 600; text-underline-offset: 5px; }
+.links a:first-child, .button { padding: 0.75rem 1.25rem; border-radius: 7px; background: var(--ink, var(--pale)); color: var(--ground, var(--room)); font-weight: 600; text-decoration: none; transition: transform 0.15s; }
+.links a:first-child:hover, .button:hover { text-decoration: none; opacity: 0.88; }
+.links a:active, .button:active { transform: scale(0.98); }
+
+/* The front page, as a plain list: without JavaScript, with less motion asked for, or on a very short screen */
+.hello { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 110px var(--edge) clamp(22px, 4.4vh, 48px); }
+html:not(.fly) .hello { background: linear-gradient(transparent 45%, var(--room) 74%), url("/img/opening.webp") 50% 0 / cover; }
+html:not(.fly) .stop { background: radial-gradient(130% 110% at 40% 30%, var(--ground) 40%, color-mix(in srgb, var(--ground) 80%, #000)); }
+.hello h1, .plain h1 { font-family: Redaction, serif; font-weight: 700; letter-spacing: -0.045em; line-height: 0.86; font-size: clamp(3rem, 9.05vw, 20rem); }
+.under { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 5vw; margin-top: clamp(16px, 2.6vh, 34px); }
+.under p { max-width: 36em; font-size: clamp(1.0625rem, 1.3vw, 1.5rem); line-height: 1.4; }
+.under small { display: block; margin-top: 0.5em; font-size: 0.82em; color: #b9b6ae; }
+html:not(.fly) .under small span, .ringed .under small span { display: none; }
+.under .go { flex: none; display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.under .go a { display: flex; flex-direction: column; justify-content: center; }
+.under .go .button { padding-inline: 1.5rem; font-size: 1.125rem; }
+.won { padding: 9px 18px 10px; border-radius: 7px; background: var(--prize); color: #14293a; font-size: 0.9375rem; line-height: 1.3; text-decoration: none; transition: transform 0.15s; }
+.won b { display: block; font-size: 1.0625rem; font-weight: 700; }
+.won:hover { opacity: 0.92; }
+.won:active { transform: scale(0.98); }
+.stop { background: var(--ground); color: var(--ink); }
+
+/* The front page in motion. lens.ts draws the pictures on the canvas; the words are laid over it, and the real pictures wait unseen where the drawn ones rest. */
+canvas, .drop { display: none; }
+.fly .room { display: block; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; opacity: 0; transition: opacity 0.6s; }
+.fly .room.ready { opacity: 1; }
+.fly .flight .space { position: sticky; top: 0; height: 100vh; overflow: hidden; overflow: clip; }
+.fly .flight canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+.fly .flight .ready canvas { opacity: 1; }
+.fly .flight .screen, .fly .flight .stop { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
+.fly .flight .screen { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(22px, 4.4vh, 48px); }
+.fly .flight .hello { display: block; min-height: 0; margin: 0 var(--edge); padding: 0; }
+.fly .flight .hello h1 { width: fit-content; }
+.fly .flight .ready:not(.layers) .hello h1 { color: transparent; transition: color 0s 0.5s; } /* once the drawn one is there */
+.fly .flight .stop { background: none; pointer-events: none; }
+.fly .flight .stop.on { pointer-events: auto; }
+.fly .flight .ready .pic::before, .fly .flight .ready .pic img { opacity: 0; transition: opacity 0s 0.5s; } /* once the drawn one is there */
+.fly .flight .space:not(.ready) .stop:not(.on), .fly .flight .stop:not(.on) .pic { visibility: hidden; }
+.fly .flight .held { cursor: none; } /* the glass is the pointer */
+.kept, .fly .flight .kept { display: block; opacity: 1; position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.fly .flight .drop:not([hidden]) { display: block; position: absolute; border-radius: 50%; }
+/* The same scene out of page elements, where a full-screen shader would be slow; see layers.ts. */
+.fly .flight .layers .lens { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; } /* going over to them, the two pictures blend */
+.layers > :is(.front, .wall, .sides, .shade, .dark, .light, .place, .veil), .bead { position: absolute; pointer-events: none; }
+.layers > :is(.wall, .sides, .shade, .light, .place, .veil) { opacity: 0; transition: opacity 0.5s; }
+.layers.ready > :is(.wall, .sides, .place) { opacity: 1; }
+.layers.ready > :is(.shade, .light, .veil) { transition: none; }
+.layers [hidden] { display: none !important; }
+.fly .flight .front { inset: 0 0 auto; }
+.layers .wall { top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.layers :is(.tier, .row) { position: absolute; left: 0; transform-style: preserve-3d; }
+.layers .row img { position: absolute; object-fit: cover; object-position: 50% 0; border-radius: 10px; backface-visibility: hidden; will-change: transform; }
+.layers .sides { inset: 0; }
+.layers .side { position: absolute; top: 0; bottom: 0; left: 0; width: 12%; background: linear-gradient(90deg, color-mix(in srgb, var(--room) 76%, transparent), transparent); will-change: transform; }
+.layers .side + .side { left: auto; right: 0; transform: scaleX(-1); }
+.layers .shade { left: 0; right: 0; height: var(--deep); background: linear-gradient(transparent, var(--room)); }
+.layers .floor { position: absolute; top: 100%; left: 0; right: 0; height: 100vh; background: var(--room); will-change: transform; }
+.layers .dark { inset: 0; background: var(--room); opacity: 0; will-change: opacity; }
+.layers .light { z-index: 1; inset: 0; width: 100%; height: 100%; }
+.layers .place { z-index: 1; inset: 0; transform-origin: 0 0; }
+.layers .place.through { z-index: 3; will-change: transform, clip-path; }
+.layers .place.through::before { content: ""; position: absolute; z-index: -1; inset: -150vh -80vw; background: var(--ground); }
+.ringed > .place.end { background: var(--wall); }
+.layers .veil { z-index: 3; inset: 0; }
+.layers .screen { z-index: 2; }
+.layers .stop { z-index: 5; }
+.layers .drop { z-index: 6; }
+.bead { display: block; z-index: 4; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+.bead[hidden] { display: none; }
+.fly .flight .glint, .glint { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; transition: opacity 0.15s; }
+.glint:not(.drawn), .front:not(.drawn), .room:not(.ready) { visibility: hidden; opacity: 0 !important; }
+/* The glass when it holds a button: it has the button's shape, and the button lights up. */
+.hold { position: fixed; z-index: 25; top: 0; left: 0; pointer-events: none; will-change: transform; box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.85), inset 0 -1px 1px rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.25), inset 0 0 16px rgb(255 255 255 / 0.16), 0 10px 30px rgb(0 0 0 / 0.35); }
+.hold[hidden] { display: none; }
+.go a { transition: box-shadow 0.3s, transform 0.15s; }
+.go a.lit { box-shadow: 0 0 46px -2px rgb(241 239 234 / 0.55), 0 0 12px rgb(255 255 255 / 0.5); opacity: 1; }
+.go a.won.lit { box-shadow: 0 0 50px 0 rgb(242 222 176 / 0.6), 0 0 14px rgb(255 240 205 / 0.6); }
+.menu a { transition: text-shadow 0.3s; }
+/* Elsewhere a small piece of glass slides under the link the pointer is on, and the name gets glass round it */
+.menu { position: relative; isolation: isolate; }
+.menu a:hover, .bar .me:hover { text-decoration: none; }
+.menu .lens { position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: var(--lw, 0); border-radius: 7px; background: rgb(255 255 255 / 0.13); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 10px -4px rgb(0 0 0 / 0.45); transform: translateX(var(--lx, 0)); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.menu.aimed .lens { opacity: 1; transition: opacity 0.2s, transform 0.4s var(--out), width 0.4s var(--out); }
+.bar.pale .menu .lens { background: rgb(23 34 43 / 0.07); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(23 34 43 / 0.1); }
+.bar.holding .menu .lens { display: none; }
+.bar .me { position: relative; isolation: isolate; }
+/* the same glass as the menu's, so on hover the name reads as part of the bar, in the menu's pale words */
+.bar .me::before { content: ""; position: absolute; z-index: -1; inset: 0 -1.125rem; border-radius: 9px; background: var(--g-tint); backdrop-filter: var(--g-filter); box-shadow: var(--g-edge); opacity: 0; transform: scale(0.96); transition: opacity 0.2s, transform 0.35s var(--out); }
+/* A finger has no hover, so a press answers instead: the glass under a link or behind the name, and other links dim */
+@media (hover: none) {
+  .menu .lens, .menu.aimed .lens { transition: none; }
+  .bar .me:active { transform: scale(0.97); }
+  .bar .me:active::before { opacity: 1; transform: none; transition: none; }
+  .bar:not(.pale) .me:active { color: var(--pale); }
+  :is(.part, .under, .ongoing, .contact, .lost) a:not(.button):active { opacity: 0.55; }
+}
+@media (hover: hover) {
+  .bar .me:hover { color: var(--pale); }
+  .bar.pale .me:hover { color: #17222b; }
+  .bar .me:hover::before { opacity: 1; transform: none; }
+}
+.menu a.lit:not(.cta) { text-shadow: 0 0 16px rgb(255 255 255 / 0.9); text-decoration: none; }
+.halo { position: absolute; inset: 0; border-radius: 50%; will-change: transform; box-shadow: inset 0.2vh 0.5vh 0.8vh -0.3vh rgb(255 255 255 / 0.8), inset -0.2vh -0.4vh 0.8vh -0.4vh rgb(255 255 255 / 0.5), 0 1.4vh 4.4vh rgb(0 0 0 / 0.42), 0 0 0.5vh rgb(255 255 255 / 0.16); }
+.glass { position: absolute; border-radius: 1.1vh; background: linear-gradient(155deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2) 22%, rgb(255 255 255 / 0.14) 70%, rgb(255 255 255 / 0.34)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 2px 1px -1px rgb(255 255 255 / 0.9), inset 2px 0 1px -1px rgb(255 255 255 / 0.4), inset 0 -2px 2px -1px rgb(255 255 255 / 0.45), inset 0 0 0.9vh rgb(0 0 0 / 0.16), 0 0.3vmin 0.6vmin rgb(0 0 0 / 0.22), 0 1.2vmin 2.4vmin -0.4vmin rgb(0 0 0 / 0.16), 0 3.4vmin 7vmin -1.6vmin rgb(0 0 0 / 0.22); will-change: transform; }
+.glass img { width: 100%; height: 100%; border-radius: 3px; }
+.hello h1 { display: flex; flex-wrap: wrap; column-gap: 0.17em; }
+
+/* The list of projects: all of them on one screen, each in its own colours */
+.all { position: relative; min-height: 100svh; padding: calc(var(--bar) + 18px) var(--edge) 5vh; }
+.fly .all { will-change: transform, opacity; } /* it comes in as one picture, or all six cards are painted again for every frame */
+.all h2 { font-family: Redaction, serif; font-weight: 700; letter-spacing: -0.04em; line-height: 0.9; font-size: clamp(2.75rem, 4.6vw, 6rem); }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.1vw, 24px); margin-top: clamp(16px, 2.6vh, 32px); }
+.cards .card { height: max(200px, (100svh - var(--bar) - 18px - clamp(2.75rem, 4.6vw, 6rem) - 11vh) / 2); }
+.card { --side: clamp(16px, 1.5vw, 34px); --top: clamp(92px, 7.6vw, 180px); container-type: inline-size; position: relative; display: block; overflow: hidden; overflow: clip; border-radius: 10px; background: var(--ground); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+.card .label { font-family: var(--body, inherit); display: flex; flex-direction: column; gap: 0.35em; padding: clamp(14px, 1.35vw, 30px) clamp(16px, 1.5vw, 34px); line-height: 1.3; }
+.card b { text-wrap: balance; font-family: var(--face); font-weight: var(--weight); letter-spacing: var(--tracking); line-height: 1.05; font-size: clamp(1.4rem, 2.05vw, 2.6rem); }
+.card .prize { align-self: flex-start; margin-top: 0.15em; padding: 0.3em 0.65em; border-radius: 5px; background: var(--prize); color: #14293a; font-weight: 700; }
+/* The picture runs off the bottom of its card, at every size: where it is too short for that, it starts lower. */
+.card .pic { --wide: calc(100cqw - 2 * var(--side)); position: absolute; right: var(--side); width: var(--wide); top: max(var(--top), calc(100% + 12px - var(--wide) / var(--ratio))); transition: transform 0.45s var(--out); }
+.card .pic img { border-radius: 5px 5px 0 0; }
+.card:hover .pic { transform: translateY(-10px); }
+.card:active .pic { transform: translateY(-4px); transition-duration: 0.1s; }
+/* The end of every page */
+.contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 5vw; align-items: end; font-family: Figtree, Verdana, sans-serif; }
+.all .contact { margin-top: 14vh; }
+
+/* Building now: under the six, smaller and darker, so the finished work stays in front */
+.soon { margin-top: clamp(36px, 7vh, 80px); }
+.soon-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.25rem; }
+.soon h3 { font-family: Redaction, serif; font-weight: 700; letter-spacing: -0.035em; line-height: 0.95; font-size: clamp(1.75rem, 2.5vw, 3.25rem); }
+.soon-head p { color: rgb(241 239 234 / 0.62); font-size: clamp(0.9375rem, 1vw, 1.125rem); }
+.soon ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.1vw, 24px); margin-top: clamp(14px, 2.2vh, 26px); }
+.soon li { position: relative; aspect-ratio: 1.42; min-height: 210px; overflow: hidden; overflow: clip; border-radius: 10px; background: #111214; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 0.3vmin 0.6vmin rgb(0 0 0 / 0.22), 0 1.2vmin 2.4vmin -0.4vmin rgb(0 0 0 / 0.16); }
+.soon svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.soon .tag { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 0.32em 0.7em; border-radius: 6px; background: rgb(22 24 28 / 0.62); color: var(--pale); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.01em; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.soon .label { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; gap: 0.2em; padding: 44px 16px 14px; background: linear-gradient(transparent, rgb(6 7 9 / 0.84) 52%); }
+.soon .label b { font-weight: 600; font-size: clamp(1.0625rem, 1.25vw, 1.5rem); letter-spacing: -0.01em; }
+.soon .label span { color: rgb(241 239 234 / 0.72); font-size: clamp(0.8125rem, 0.85vw, 1rem); line-height: 1.35; }
+@media (max-width: 1100px) { .soon ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.contact h2 { max-width: 9em; font-family: Redaction, serif; font-weight: 700; letter-spacing: -0.04em; line-height: 0.95; font-size: clamp(2.5rem, 4.6vw, 6rem); }
+.contact p { max-width: 32em; font-size: clamp(1.0625rem, 1.35vw, 1.5rem); line-height: 1.4; }
+.contact ul { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 1.5em; }
+.contact li { font-weight: 600; }
+.contact li > a:not(.button) { display: inline-block; padding: 10px 0; text-decoration: none; }
+.contact .button { --ink: var(--pale); --ground: var(--room); display: block; min-width: 6.4em; padding: 0.625rem 1.125rem; text-align: center; text-decoration: none; }
+.under p > a, .lost a, .ongoing a { padding-block: 8px; } /* a thumb's worth, without moving the text */
+.under p > a { font-weight: 600; text-underline-offset: 4px; white-space: nowrap; pointer-events: auto; }
+
+/* Opening a project from its tile; see passage.tsx */
+.passage { position: fixed; z-index: 15; inset: 0; overflow: hidden; color: var(--ink); }
+.ground { position: absolute; inset: -32px; border-radius: 32px; background: var(--ground); }
+.dawn { position: absolute; }
+.fill > :is(.kept, .dawn) { inset: 32px 0; width: 100% !important; height: calc(100% - 64px) !important; }
+/* Behind round corners the browser keeps drawing everything that lies underneath. This goes along inside the ground, has none, and hides it. */
+.fill { position: absolute; inset: -32px 0; transform-origin: -32px 0; background: var(--ground); will-change: transform; }
+.ground { transform-origin: 0 0; will-change: transform, opacity; }
+.cut { margin: -12vh; padding: 12vh; overflow: hidden; transform-origin: 12vh 12vh; will-change: transform, opacity; } /* room for the shadow */
+.passage .pic { will-change: transform; }
+.passage .scene { position: relative; }
+.through > .scene { position: absolute; inset: 0 0 auto; transform-origin: 0 0; will-change: transform; }
+.sheet { color: var(--pale); }
+.sheet .fill:not(:has(.kept)) { background: var(--wall); }
+.sheet .ground { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.34), inset 0 3px 2px -1px rgb(255 255 255 / 0.6); }
+.sheet h1 { will-change: transform, opacity; }
+
+/* A project's page: the same first screen, and then what it is written on rises over it */
+.project { position: relative; isolation: isolate; background: var(--ground); color: var(--ink); }
+/* The light in a project's room, as a still (npm run light). It is there at once, however the page was opened, until the moving one is drawn. */
+.project::before, .dawn { background: var(--light) 0 0 / 100% 100%; }
+.project::before { content: ""; position: fixed; z-index: -2; inset: 0 0 auto; height: 100vh; }
+.project:has(> .kept)::before { content: none; }
+:is(.project, .plain) > .kept { position: fixed; z-index: -1; inset: 0 auto auto 0; height: 100vh !important; }
+.reading { --paper: color-mix(in srgb, var(--ground) 30%, var(--room)); --text: var(--pale); --accent: var(--pale); --quiet: color-mix(in srgb, var(--text) 78%, var(--paper)); --rule: color-mix(in srgb, var(--text) 20%, var(--paper)); position: relative; z-index: 1; margin-top: -10.5svh; border-radius: 10px 10px 0 0; background: var(--paper); color: var(--text); font-family: var(--body, inherit); animation: rise 0.7s var(--out) both; }
+@keyframes rise { from { transform: translateY(12svh); } }
+.part { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 20px 5vw; margin: 0 var(--edge); padding: clamp(36px, 6.6vh, 84px) 0; border-top: 1px solid var(--rule); }
+.part h2 { font-family: var(--face, inherit); font-weight: var(--weight, 600); letter-spacing: var(--tracking, -0.03em); font-size: clamp(1.6rem, 2.3vw, 3rem); line-height: 1.08; }
+.reading .part > h2 { position: sticky; top: calc(var(--bar) + 22px); align-self: start; }
+.part:not(.how) p { max-width: 38em; }
+.part:not(.how) > div > * + * { margin-top: 1.1em; }
+dt { font-weight: 600; }
+.part:not(.how) dl > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 4px 2.4em; padding: 1.05em 0; border-top: 1px solid var(--rule); }
+.part:not(.how) dl > div:first-child { padding-top: 0; border-top: 0; }
+.part:not(.how) dl > div + div { margin-top: 0; }
+.part:not(.how) dd { margin: 0; color: var(--quiet, inherit); }
+.part .note { font-size: 0.92em; color: var(--quiet, inherit); }
+.part video { background: #000; margin-top: 1.6em; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule), 0 22px 44px -26px rgb(0 0 0 / 0.5); }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: 20px 5vw; margin: 0 var(--edge); padding: 1.5em 0 1.7em; border-top: 1px solid var(--rule); }
+.spec dt { font-weight: 500; color: var(--quiet); }
+.spec dd { font-weight: 600; }
+.pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 24px); }
+.log { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 14px; }
+.log figcaption { font-weight: 700; }
+.log ol { margin-top: 10px; font: 400 0.9rem/1.7 "JetBrains Mono", monospace; white-space: pre-wrap; }
+.log b { color: var(--accent); font-weight: 500; }
+.log i { font-style: normal; }
+.log .dim { opacity: 0.16; } /* not reached yet; see project.tsx */
+.next { position: relative; z-index: 1; padding: var(--edge); background: var(--room); }
+.next .card { --side: clamp(22px, 2.6vw, 56px); --top: clamp(28px, 3.4vw, 72px); height: clamp(260px, 46vh, 620px); }
+.next .card b { font-size: clamp(2.5rem, 4.9vw, 6rem); line-height: 1; }
+.next .card .label { padding: clamp(22px, 2.6vw, 56px); gap: 0.7em; font-weight: 500; max-width: 48%; }
+.next .card .pic { --wide: 44cqw; }
+.end { position: relative; z-index: 1; padding: clamp(56px, 13vh, 150px) var(--edge) clamp(40px, 8vh, 90px); background: var(--room); color: var(--pale); }
+.end > a { display: inline-block; margin-top: 2.4em; padding: 10px 0; font-weight: 600; text-underline-offset: 5px; white-space: nowrap; }
+
+/* The plain pages */
+.fly main.plain:not(:has(> .kept))::before { content: ""; position: fixed; z-index: -2; inset: 0 0 auto; height: 100vh; background: var(--wall); }
+.plain { position: relative; isolation: isolate; min-height: 100svh; padding-top: clamp(110px, 20vh, 210px); display: flex; flex-direction: column; }
+.plain h1 { margin: 0 var(--edge) clamp(32px, 7vh, 80px); font-size: clamp(3.2rem, 9vw, 11rem); padding-bottom: 0.06em; }
+.plain .part { border-top: 0; }
+.plain .end { margin-top: auto; background: none; border-top: 1px solid var(--line); margin-inline: var(--edge); padding-inline: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.35em 1.1em; font-size: clamp(1.375rem, 2.5vw, 3rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
+.tools li { display: flex; align-items: center; gap: 0.4em; }
+.tools img { width: 0.8em; height: 0.8em; }
+.plain .part { font-size: clamp(1.0625rem, 1.35vw, 1.6rem); }
+.plain .part:has(.tools) { padding: clamp(18px, 3vh, 36px) 0; }
+.plain .part:has(.tools) h2 { font-size: 1.0625rem; letter-spacing: 0; line-height: 1.5; padding-top: 0.5em; }
+.ongoing li + li { margin-top: 0.7em; }
+/* How I work: what testing caught, one tile per project, each in its own project's colours */
+.proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block: 1.7em; }
+.proof li { display: flex; flex-direction: column; gap: 0.55em; padding: 1.15em 1.2em 1.2em; border-radius: 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 42%, transparent), color-mix(in srgb, var(--c) 10%, transparent) 75%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 18px 36px -26px rgb(0 0 0 / 0.7); font-size: 0.82em; line-height: 1.45; }
+.proof b { font-family: Redaction, serif; font-weight: 700; font-size: 2.5em; letter-spacing: -0.035em; line-height: 1; }
+.proof span { color: color-mix(in srgb, currentColor 82%, transparent); }
+.proof .chip { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.8em; border-radius: 7px; background: var(--c); color: var(--c-ink); font-family: var(--c-face); font-weight: 600; text-decoration: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.12); transition: transform 0.15s, filter 0.15s; }
+.proof .chip:hover { filter: brightness(1.12); }
+.proof .chip:active { transform: scale(0.97); }
+@media (max-width: 1100px) { .proof { grid-template-columns: minmax(0, 1fr); } .proof li { gap: 0.45em; } }
+/* How I work: a fine rule between the questions, and each answer in the shape of what it says */
+.qa { --rule: var(--line); --quiet: color-mix(in srgb, var(--pale) 74%, transparent); }
+.plain .qa + .qa { border-top: 1px solid var(--line); }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px clamp(16px, 2.4vw, 40px); counter-reset: step; }
+.flow li { counter-increment: step; padding-top: 0.85em; border-top: 2px solid color-mix(in srgb, var(--pale) 30%, transparent); font-size: 0.95em; line-height: 1.45; }
+.flow li::before { content: counter(step); display: block; margin-bottom: 0.4em; font-family: Redaction, serif; font-weight: 700; font-size: 2em; line-height: 1; }
+.part.qa dl > div { grid-template-columns: minmax(0, 2fr) minmax(0, 7fr); }
+@media (max-width: 800px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.ongoing a, .ongoing b { font-weight: 600; text-underline-offset: 4px; }
+.lost { margin: 0 var(--edge); padding-bottom: 3em; }
+
+/* The text comes in when the page is opened by itself. Under a sheet it is there already, and nothing moves again when the sheet goes. */
+.plain > :not(canvas) { transition: opacity 0.5s var(--out), transform 0.5s var(--out); }
+@starting-style { .plain > :not(canvas) { opacity: 0; transform: translateY(16px); } }
+body:has(.sheet) .plain > :not(canvas) { transition: none; }
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .bar { gap: 8px; font-size: 0.9375rem; }
+  .bar .long { display: none; }
+  .bar .short { display: block; }
+  .menu .cta { display: none; } /* no room for it; the first screen and the end of every page have it */
+  .menu { --gap: min(18px, 3.1vw); padding: 0 calc(12px - var(--gap) / 2); }
+  /* Once a page has scrolled, the name comes back with the links on the same glass, so home is one tap away */
+  .bar .me::before { inset: 0 -10px; }
+  .bar.off:not(.on-home) .me { opacity: 1; visibility: visible; color: var(--pale); transition: opacity 0.3s, transform 0.15s; }
+  .bar.off:not(.on-home) .me::before { opacity: 1; transform: none; }
+  .bar.pale.off:not(.on-home) .me { color: #17222b; }
+  .contact { grid-template-columns: minmax(0, 1fr); }
+  .plain:has(> .lost) h1 { max-width: 5em; } /* two lines, clear of the drop of glass */
+  .contact ul { gap: 6px 22px; }
+  .contact .button { padding: 13px 24px; } /* the size of its words, on a line of its own */
+  .contact li:nth-child(2) { flex-basis: 100%; }
+  .scene, .scene.flip { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 22px; padding-bottom: 7svh; }
+  .scene.flip > :is(.pic, .cut) { order: 0; }
+  .scene .pic { --w: min(100vw - 2 * var(--edge), 40svh * var(--ratio)); }
+  .words :is(h1, h2) { font-size: clamp(2rem, 10vw, 4rem); }
+  .words > * + *, .words .links { margin-top: 0.7em; }
+  .award { padding: 0.55em 0.8em 0.65em; font-size: 0.9375rem; }
+  .hello h1 { font-size: min((100vw - 2 * var(--edge)) / 5.45, 9rem); }
+  .under { display: block; }
+  .under p { max-width: 22em; }
+  .under small { display: none; }
+  .under .go { margin-top: 18px; gap: 8px; }
+  .under .go a { flex: 1 1 100%; }
+  .under .go .button { padding: 13px 18px; }
+  .all { padding-top: 84px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cards .card { height: max(190px, (100svh - 84px - 2.75rem - 13vh) / 3); }
+  /* the drawing as a strip across the top and the words under it, one a row on a phone */
+  .soon ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+  .soon li { display: flex; flex-direction: column; aspect-ratio: auto; min-height: 0; }
+  .soon svg { position: relative; inset: auto; height: auto; aspect-ratio: 2.3; }
+  .soon .label { position: static; padding: 12px 14px 14px; background: none; }
+  .soon .label b { font-size: 1.0625rem; }
+  .soon .label span { font-size: 0.875rem; }
+  .card .label { padding: 13px 13px; font-size: 0.875rem; }
+  .card b { font-size: 1.25rem; }
+  .card { --side: 13px; --top: 96px; }
+  .card:has(.prize) { --top: 112px; }
+  .card .prize { padding: 0.25em 0.5em; line-height: 1.2; }
+  .project::before, .dawn { background-image: var(--light-tall); }
+  .reading { margin-top: -4svh; }
+  .part { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .reading .part > h2 { position: static; }
+  .part:not(.how) dl > div { grid-template-columns: minmax(0, 1fr); }
+  .pictures { grid-template-columns: minmax(0, 1fr); }
+  .next .card { --side: 22px; --top: 150px; height: 320px; }
+  .next .card .label { max-width: none; }
+  .next .card .pic { --wide: calc(100cqw - 2 * var(--side)); }
+  .next .card b { font-size: clamp(2rem, 10vw, 4rem); }
+}
+/* The name and the four links on one line, on every phone */
+@media (max-width: 480px) {
+  .bar { --s: clamp(0.8125rem, 4vw - 2.6px, 0.9375rem); font-size: var(--s); word-spacing: -0.05em; }
+  .bar .me { font-size: calc(var(--s) * 1.2); }
+  .menu { --gap: clamp(min(9px, (100vw - 60px - 21 * var(--s)) / 3), (100vw - 70px - 21 * var(--s)) / 3, 18px); padding: 0 calc(10px - var(--gap) / 2); }
+}
+@media (max-width: 355px) { .menu { --gap: 10px; } .menu a[target] { display: none; } } /* GitHub, the one that opens a new tab, is at the end of every page as well */
+/* On a shorter phone a project still fits between the header and the drop of glass. What it is built with is further down its page. */
+@media (max-width: 480px) and (max-height: 750px) {
+  .scene { gap: 14px; padding: 68px var(--edge) 12svh; }
+  .scene .pic { --w: min(100vw - 2 * var(--edge), 33svh * var(--ratio)); }
+  .words { font-size: 0.9375rem; line-height: 1.4; }
+  .words > * + *, .words .links { margin-top: 0.55em; }
+  .words .built { display: none; }
+}
+@media (max-width: 480px) and (max-height: 600px) {
+  .scene .pic { --w: min(100vw - 2 * var(--edge), 26svh * var(--ratio)); }
+  .stop .award span { display: none; }
+}
+/* A phone on its side. The front page may have been opened upright, so all of a project has to fit. */
+@media (max-height: 479px) and (min-aspect-ratio: 1/1) {
+  .scene { grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 4vw; padding: 62px var(--edge) 10px; }
+  .scene.flip { grid-template-columns: minmax(0, 1fr) auto; }
+  .scene.flip > :is(.pic, .cut) { order: 1; }
+  .scene .pic { --w: min(46vw, 66svh * var(--ratio)); }
+  .words { font-size: 0.9375rem; line-height: 1.4; }
+  .words :is(h1, h2) { font-size: clamp(1.5rem, 4.4vw, 2.5rem); }
+  .words > * + *, .words .links { margin-top: 0.5em; }
+  .words .built, .award span { display: none; }
+  .award { padding: 0.4em 0.7em 0.5em; }
+  .under p { max-width: none; font-size: 0.9375rem; }
+  .under small { display: none; }
+  .under .go { flex-direction: column; align-items: stretch; gap: 8px; }
+  .under .go .button { padding-block: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

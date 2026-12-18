@@ -1,0 +1,35 @@
+@font-face { font-family: Figtree; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Jost; src: url("/fonts/jost.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("/fonts/bodoni-moda-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Work Sans"; src: url("/fonts/work-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Redaction; src: url("/fonts/redaction-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Redaction; src: url("/fonts/redaction-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --display: Redaction, serif;
+  --night: #0c1532; --pale: #eef4fc;
+  /* the agent's own colours */
+  --a-ink: #272727; --a-blue: #1e557a; --a-line: rgb(39 39 39 / 0.14); --a-mute: #666; --a-band: #eef3f7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* Text grows with the window on screens wider than a laptop's, so a large monitor isn't a page of small print. */
+html { font-size: clamp(100%, 0.9vw, 150%); -webkit-text-size-adjust: 100%; }
+html, body { height: 100%; }
+/* Safari tints its toolbar from the page's own background, so it follows the project on screen. */
+body { font: 400 1rem/1.5 Figtree, Verdana, sans-serif; background: var(--now, var(--night)); overflow: hidden; }
+::selection { background: var(--pale); color: var(--night); }
+img, video { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 0; text-align: left; -webkit-user-select: none; user-select: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+main:focus, [role="main"]:focus { outline: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; z-index: 60; left: 12px; top: 12px; padding: 12px 16px; background: var(--pale); color: var(--night); font-weight: 600; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* One screen, always. The front page stays in it, and a project's page, the Stack page and the curtain lie over it. */
+.site { --screen: 100vh; --screen: 100dvh; --gutter: clamp(18px, 3cqw, 44px); position: relative; height: var(--screen); overflow: clip; container-type: inline-size; background: var(--night); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

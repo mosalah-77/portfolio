@@ -1,0 +1,25 @@
+/* The pointer: a small shape in the colours of the project on screen. `data-at` on <html> says which. */
+.own-pointer, .own-pointer * { cursor: none !important; }
+.own-pointer :is(dialog, dialog *, video) { cursor: auto !important; }
+.own-pointer dialog :is(button, a) { cursor: pointer !important; }
+.own-pointer input { cursor: text !important; }
+.pointer { --a: var(--pale); --b: var(--night); position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.pointer.live { opacity: 1; }
+.pointer.away { opacity: 0; }
+.pointer-at { position: absolute; left: 0; top: 0; will-change: transform; }
+.pointer-at i { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: scale 0.22s var(--ease-out); }
+.pointer.over .pointer-at i { scale: 0.55; }
+.pointer.down .pointer-at i { scale: 0.4; }
+.pointer-at svg { position: absolute; display: none; overflow: visible; fill: var(--a); stroke: var(--b); stroke-width: 1.5px; stroke-linejoin: round; shape-rendering: geometricPrecision; }
+.pointer-at .point-pin circle { fill: var(--b); stroke: none; }
+.point-square { left: -6px; top: -6px; }
+.point-bubble { left: -9px; top: -6px; }
+.point-diamond { left: -8px; top: -8px; }
+.point-pin { left: -8px; top: -19px; }
+.point-block { left: 0; top: 0; }
+[data-at="fitter"] .pointer { --a: #fff; --b: #1e557a; }
+[data-at="samepage"] .pointer { --a: #2553cc; --b: #fff; }
+[data-at="oriel"] .pointer { --a: #4b4f38; --b: #f4f0e7; }
+[data-at="fixcity"] .pointer { --a: #d6b25e; --b: #16293d; }
+[data-at="honeypot"] .pointer { --a: #4fe3f2; --b: #0b0e17; }
+html:not([data-at]) .point-square, [data-at="fitter"] .point-square, [data-at="samepage"] .point-bubble, [data-at="oriel"] .point-diamond, [data-at="fixcity"] .point-pin, [data-at="honeypot"] .point-block { display: block !important; }

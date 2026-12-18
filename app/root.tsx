@@ -1,20 +1,17 @@
-import { AnimatePresence, LazyMotion, domAnimation } from "motion/react";
-import * as m from "motion/react-m";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Links, Meta, Scripts, useLocation, useNavigationType, useOutlet } from "react-router";
-import { Footer } from "./components/footer";
-import { Nav } from "./components/nav";
-import { routeColor } from "./content";
-import { easeOut, useMotionOn } from "./motion";
-import "./app.css";
+import { useEffect, useRef, type PointerEvent } from "react";
+import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
+import { EmailMe, ROOM } from "./pages/parts";
+import { Leads, Passages } from "./passage";
+import { newTab, person } from "./site";
+import "./site.css";
 
-export const links = () => [
-  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-  { rel: "preload", href: "/fonts/figtree.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
-];
+const font = (name: string) => ({ rel: "preload", href: `/fonts/${name}.woff2`, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const });
+export const links = () => [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }, font("redaction-700"), font("figtree"), { rel: "prefetch", href: "/img/wall.webp", as: "image" }];
 
-// Runs before first paint. Without it (no JavaScript, or reduced motion) the page is the plain layout.
-const motionFlag = `document.documentElement.classList.add("js");matchMedia("(prefers-reduced-motion: reduce), (max-height: 479px)").matches||document.documentElement.classList.add("motion");history.scrollRestoration="manual";addEventListener("load",()=>document.documentElement.classList.add("loaded"))`;
+// Runs before the first paint. Without it, or on a very short screen, the front page is a plain list.
+// An address typed with capitals (/FixCity) goes to the page itself, always on this site (a full address, so //other.site can't lead away): Cloudflare answers it with the "not found" page, while the router would open the project on top.
+// "bends": Chromium, the one engine that can bend what lies behind the header glass (see Bend)
+const flag = `matchMedia("(min-height: 480px)").matches&&document.documentElement.classList.add("fly");"userAgentData"in navigator&&document.documentElement.classList.add("bends");let u=new URL(location.href);u.pathname=u.pathname.toLowerCase().replace(/^[/]+/,"/");u.href!==location.href&&location.replace(u.href)`;
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,119 +19,99 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#eef4fc" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content={ROOM} />
         <Meta />
         <Links />
-        <noscript><style>{".nav{position:static;translate:none;margin:12px auto}.nav nav{display:flex!important}.nav-toggle{display:none!important}"}</style></noscript>
-        <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
+        <script dangerouslySetInnerHTML={{ __html: flag }} />
       </head>
       <body>
         {children}
+        <ScrollRestoration />
         <Scripts />
       </body>
     </html>
   );
 }
 
-export function ErrorBoundary() {
-  return (
-    <main id="main" className="how is-page">
-      <h1>Something went wrong</h1>
-      <p className="links"><a className="btn" href="/">Go to the home page</a></p>
-    </main>
-  );
+/** Where the drop of glass can't take hold of a link, a small piece of glass slides under the one the pointer is on, or the finger presses. */
+function aim(e: PointerEvent<HTMLElement>) {
+  const menu = e.currentTarget, a = (e.target as Element).closest<HTMLElement>("a:not(.cta)"), lens = menu.firstElementChild as HTMLElement;
+  if (!a) return void menu.classList.remove("aimed");
+  menu.style.setProperty("--lx", `${a.offsetLeft}px`);
+  menu.style.setProperty("--lw", `${a.offsetWidth}px`);
+  if (!menu.classList.contains("aimed")) { void getComputedStyle(lens).transform; menu.classList.add("aimed"); } // it appears where it is, and only slides from one link to the next
 }
 
-const scrolls = new Map<string, number>();
-
-function goTo(hash: string, y: number) {
-  const target = hash && document.getElementById(hash.slice(1));
-  if (target) target.scrollIntoView();
-  else window.scrollTo({ top: y, behavior: "instant" });
-}
-
-export default function App() {
-  const location = useLocation();
-  const type = useNavigationType();
-  const on = useMotionOn();
-  const outlet = useOutlet();
-  const first = useRef(true);
-  const color = routeColor(location.pathname);
-
+function Header() {
+  const home = useLocation().pathname === "/", bar = useRef<HTMLElement>(null);
+  // Scrolling down puts the header away and scrolling up brings it back.
   useEffect(() => {
-    document.documentElement.classList.toggle("motion", on);
-  }, [on]);
-
-  // Same-page links (#projects, #contact), and the very first load.
-  const path = useRef(location.pathname);
-  useEffect(() => {
-    if (first.current || path.current === location.pathname) goTo(location.hash, type === "POP" ? (scrolls.get(location.key) ?? 0) : scrollY);
-    first.current = false;
-    path.current = location.pathname;
-  }, [location.key]);
-
-  return (
-    <LazyMotion features={domAnimation} strict>
-      <a className="skip" href="#main">Skip to content</a>
-      <Nav />
-      <AnimatePresence mode="wait" initial={false} custom={color}>
-        <Page
-          key={location.pathname}
-          color={color}
-          on={on}
-          id={location.key}
-          arrive={() => goTo(location.hash, type === "POP" ? (scrolls.get(location.key) ?? 0) : 0)}
-        >
-          {outlet}
-        </Page>
-      </AnimatePresence>
-    </LazyMotion>
-  );
-}
-
-const curtain = {
-  covered: { clipPath: "inset(0% 0% 0% 0%)" },
-  // Removed from layout once it has lifted: Safari tints its toolbar with the colour of any fixed layer at the
-  // screen edge, and still counts one that is clipped, transparent or hidden.
-  open: { clipPath: "inset(0% 0% 100% 0%)", transition: { duration: 0.6, ease: easeOut, delay: 0.05 }, transitionEnd: { display: "none" } },
-  leave: (to: string) => ({
-    display: "block",
-    backgroundColor: to,
-    clipPath: ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"],
-    transition: { duration: 0.55, ease: [0.76, 0, 0.24, 1] as const, backgroundColor: { duration: 0 } },
-  }),
-};
-
-/** One route. Leaving, the next page's colour rises over it; arriving, that colour lifts away. */
-type PageProps = { children: React.ReactNode; id: string; color: string; on: boolean; arrive: () => void };
-function Page({ children, id, color, on, arrive }: PageProps) {
-  const [frozen] = useState(children); // keeps the old page on screen while it leaves
-  const [key] = useState(id);
-  useLayoutEffect(() => {
-    if (document.documentElement.dataset.ready) {
-      arrive();
-      document.getElementById("main")?.focus({ preventScroll: true });
-    }
-    document.documentElement.dataset.ready = "1";
-    const save = () => scrolls.set(key, scrollY);
-    addEventListener("scroll", save, { passive: true });
-    return () => removeEventListener("scroll", save);
+    let from = scrollY;
+    const scrolled = () => {
+      const by = scrollY - from, high = bar.current!.offsetHeight, paper = document.querySelector(".reading.pale")?.getBoundingClientRect();
+      bar.current!.classList.toggle("pale", !!paper && paper.top < high / 2 && paper.bottom > high / 2); // what the header lies over
+      if (Math.abs(by) < 6 && scrollY > 8) return;
+      from = scrollY;
+      // Further than a window at once is a jump, not scrolling. One back into the list, with its cards already under the header, keeps it away.
+      const down = Math.abs(by) < innerHeight ? by > 0 : (document.querySelector(".all")?.getBoundingClientRect().top ?? 0) < -8;
+      bar.current!.classList.toggle("down", down && scrollY > high);
+      bar.current!.classList.toggle("off", scrollY > 8);
+    };
+    addEventListener("scroll", scrolled, { passive: true });
+    return () => removeEventListener("scroll", scrolled);
   }, []);
   return (
-    <m.div className="page">
-      <main id="main" tabIndex={-1}>{frozen}</main>
-      <Footer />
-      {on && (
-        <m.div
-          className="curtain"
-          aria-hidden="true"
-          style={{ backgroundColor: color }}
-          variants={curtain}
-          initial="covered"
-          animate="open"
-          exit="leave"
-        />
-      )}
-    </m.div>
+    <nav ref={bar} className={home ? "bar on-home" : "bar"} aria-label="Site">
+      <Leads className="me" to="/" preventScrollReset={home} aria-label={person.name}><span className="long">{person.name}</span><span className="short">{person.name.split(" ")[0]}</span></Leads>
+      <div className="menu" onPointerOver={aim} onPointerLeave={(e) => e.currentTarget.classList.remove("aimed")}>
+        <span className="lens" aria-hidden="true" />
+        <Leads to="/#projects" title="Projects">Projects</Leads>
+        <Leads to="/how-i-work" title="How I work" prefetch="intent">How I work</Leads>
+        <Leads to="/stack" title="Stack" prefetch="intent">Stack</Leads>
+        <a href={person.github} {...newTab}>GitHub</a>
+        <EmailMe className="button cta" done="Copied" />
+      </div>
+    </nav>
   );
 }
+
+/**
+ * The header glass bends what lies behind it at its rim, as the drop on the front page does. A flood blurred at the
+ * glass's edges is a slope; lit from the side and from above, it gives how far to shift each point across and down.
+ * Made in the filter, so it fits any size and needs no image. Safari and Firefox can't bend a backdrop: site.css gives them plain glass.
+ */
+const Bend = () => (
+  <svg className="defs" aria-hidden="true" focusable="false">
+    <filter id="bend" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feFlood floodColor="#fff" result="fill" />
+      <feGaussianBlur in="fill" stdDeviation="6" result="slope" />
+      <feDiffuseLighting in="slope" surfaceScale="5" diffuseConstant="1" lightingColor="#f00" result="across"><feDistantLight azimuth="0" elevation="30" /></feDiffuseLighting>
+      <feDiffuseLighting in="slope" surfaceScale="5" diffuseConstant="1" lightingColor="#0f0" result="down"><feDistantLight azimuth="90" elevation="30" /></feDiffuseLighting>
+      <feComposite in="across" in2="down" operator="arithmetic" k2="1" k3="1" result="map" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="soft" />
+      <feDisplacementMap in="soft" in2="map" scale="-50" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+);
+
+export default function App() {
+  const here = useLocation().pathname, first = useRef(true);
+  // The link that opened a page goes away with the one it was on. Keyboards and screen readers go on from the top of the new one.
+  useEffect(() => {
+    if (!first.current && document.activeElement === document.body) document.getElementById("main")?.focus({ preventScroll: true });
+    first.current = false;
+  }, [here]);
+  return (
+    <Passages>
+      <a className="skip" href="#main">Skip to the content</a>
+      <Header />
+      <Bend />
+      <Outlet />
+    </Passages>
+  );
+}
+
+export const ErrorBoundary = () => (
+  <main id="main" className="plain"><h1>Something went wrong</h1><p className="lost"><a href="/">Go to the front page</a></p></main>
+);

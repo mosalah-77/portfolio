@@ -1,0 +1,26 @@
+/* Without JavaScript, or on a screen too short for the stage (a phone on its side), the front page is an ordinary
+   page that scrolls. The inline script in root.tsx sets `staged` on <html> when the stage fits. */
+.staged :is(.scene:not(.home), .card) { visibility: hidden; } /* until the stage places them */
+html:not(.staged) {
+  .front { scroll-snap-type: none; scroll-behavior: smooth; }
+  .track { height: auto; }
+  .stage { position: relative; height: auto; overflow: clip; }
+  :is(.snap, .leaders, .card-layer, .tour, .backdrop, .picked-line, .home-foot) { display: none; }
+  .scene:not(.home) :is(.corner, .rail) { display: none; }
+  .name { position: static; padding: 64px var(--gutter) 0.18em; font-size: calc((100cqw - 2 * var(--gutter)) / var(--name-w)); animation: none; }
+  .scene { position: relative; inset: auto; padding: 40px var(--gutter); }
+  .home { position: static; display: grid; gap: 28px; padding-top: 4px; }
+  :is(.intro, .index, .home-links) { position: static; width: auto; max-width: 44rem; }
+  .home-links { display: flex; gap: 24px; }
+  .words { position: static; width: auto; max-width: 44rem; }
+  .title { font-size: clamp(2.2rem, 7cqw, 4rem); white-space: normal; }
+  .closing { min-height: 0; padding-top: 16px; }
+  .agent-track { height: auto; }
+  .page .agent-head { position: static; height: auto; grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  .page .agent-track .agent-head .fit { width: 100%; height: auto; aspect-ratio: 1180 / 720; }
+  .how-pin::after { display: none; }
+  .page .how-pin > .how { position: static; height: auto; }
+}
+html:not(.js) .agent-head { grid-template-columns: minmax(0, 1fr); }
+html:not(.js) .agent-head .fit { display: none; }
+html:not(.js) .agent-panels { gap: 20px; > div { grid-area: auto; visibility: visible; opacity: 1; } }

@@ -6,13 +6,16 @@
     "dev": "react-router dev",
     "build": "react-router build && node scripts/finish-build.mjs",
     "preview": "wrangler dev",
+    "deploy:preview": "NOINDEX=1 wrangler deploy --name portfolio-preview",
+    "picture": "sh scripts/picture.sh",
+    "wall": "node scripts/wall.mjs",
+    "light": "node scripts/light.mjs",
     "typecheck": "react-router typegen && tsc",
     "test": "node --test tests/*.test.mjs",
     "prepare": "husky"
   },
   "dependencies": {
     "isbot": "^5",
-    "motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.1"
