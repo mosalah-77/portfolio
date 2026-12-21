@@ -7,7 +7,7 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
-:root { --room: #0c0d0f; --pale: #f1efea; --line: rgb(241 239 234 / 0.18); --edge: clamp(20px, 4vw, 72px); --bar: 4.625rem; --pill: 2.625rem; --prize: #f2deb0; --out: cubic-bezier(0.16, 1, 0.3, 1);
+:root { --peek: 10.5svh; --room: #0c0d0f; --pale: #f1efea; --line: rgb(241 239 234 / 0.18); --edge: clamp(20px, 4vw, 72px); --bar: 4.625rem; --pill: 2.625rem; --prize: #f2deb0; --out: cubic-bezier(0.16, 1, 0.3, 1);
   --wall: var(--room) url("/img/wall.webp") 50% 50% / cover; } /* the wall out of focus, until it is drawn and where it can't be */
 @supports (width: round(1px, 1px)) { :root { --edge: round(clamp(20px, 4vw, 72px), 1px); --bar: round(4.625rem, 2px); --pill: round(2.625rem, 2px); } } /* glass that ends between two pixels gets a bright line there */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -79,6 +79,11 @@ body:has(.passage) .bar :is(.menu, .me) { transition: opacity 0.3s; }
 .scene .pic img { position: relative; }
 .words { position: relative; z-index: 1; font-family: var(--body, inherit); } /* over the shadow of the glass */
 .words > * + * { margin-top: 1em; }
+/* On a project's own page the sheet under the scene rises --peek over it, which is further than the scene's padding. The words stay in the middle while they end clear of the sheet, and move up when they would not, as far as the bar. After that the scene grows. */
+header.scene .words { align-self: stretch; display: flex; flex-direction: column; }
+header.scene .words::before, header.scene .words::after { content: ""; flex: 1 1 0; }
+header.scene .words::before { min-height: calc(var(--bar) - 60px); }
+header.scene .words::after { min-height: calc(var(--peek) - 6svh + 20px); }
 .words :is(h1, h2) { font-family: var(--face); font-weight: var(--weight); letter-spacing: var(--tracking); line-height: 1; font-size: clamp(2.5rem, 4.9vw, 6rem); }
 .words .built { font-weight: 600; }
 .award { width: fit-content; padding: 0.75em 1em 0.85em; border-radius: 7px; background: var(--prize); color: #14293a; line-height: 1.35; }
@@ -260,7 +265,7 @@ canvas, .drop { display: none; }
 .project::before { content: ""; position: fixed; z-index: -2; inset: 0 0 auto; height: 100vh; }
 .project:has(> .kept)::before { content: none; }
 :is(.project, .plain) > .kept { position: fixed; z-index: -1; inset: 0 auto auto 0; height: 100vh !important; }
-.reading { --paper: color-mix(in srgb, var(--ground) 30%, var(--room)); --text: var(--pale); --accent: var(--pale); --quiet: color-mix(in srgb, var(--text) 78%, var(--paper)); --rule: color-mix(in srgb, var(--text) 20%, var(--paper)); position: relative; z-index: 1; margin-top: -10.5svh; border-radius: 10px 10px 0 0; background: var(--paper); color: var(--text); font-family: var(--body, inherit); animation: rise 0.7s var(--out) both; }
+.reading { --paper: color-mix(in srgb, var(--ground) 30%, var(--room)); --text: var(--pale); --accent: var(--pale); --quiet: color-mix(in srgb, var(--text) 78%, var(--paper)); --rule: color-mix(in srgb, var(--text) 20%, var(--paper)); position: relative; z-index: 1; margin-top: calc(-1 * var(--peek)); border-radius: 10px 10px 0 0; background: var(--paper); color: var(--text); font-family: var(--body, inherit); animation: rise 0.7s var(--out) both; }
 @keyframes rise { from { transform: translateY(12svh); } }
 .part { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 20px 5vw; margin: 0 var(--edge); padding: clamp(36px, 6.6vh, 84px) 0; border-top: 1px solid var(--rule); }
 .part h2 { font-family: var(--face, inherit); font-weight: var(--weight, 600); letter-spacing: var(--tracking, -0.03em); font-size: clamp(1.6rem, 2.3vw, 3rem); line-height: 1.08; }
@@ -375,7 +380,8 @@ body:has(.sheet) .plain > :not(canvas) { transition: none; }
   .card:has(.prize) { --top: 112px; }
   .card .prize { padding: 0.25em 0.5em; line-height: 1.2; }
   .project::before, .dawn { background-image: var(--light-tall); }
-  .reading { margin-top: -4svh; }
+  :root { --peek: 4svh; }
+  header.scene .words::before, header.scene .words::after { min-height: 0; } /* the picture is over the words here, and the padding under them is deeper than the sheet rises */
   .part { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .reading .part > h2 { position: static; }
   .part:not(.how) dl > div { grid-template-columns: minmax(0, 1fr); }
@@ -410,6 +416,9 @@ body:has(.sheet) .plain > :not(canvas) { transition: none; }
   .scene.flip { grid-template-columns: minmax(0, 1fr) auto; }
   .scene.flip > :is(.pic, .cut) { order: 1; }
   .scene .pic { --w: min(46vw, 66svh * var(--ratio)); }
+  header.scene, header.scene.flip { align-content: normal; } /* one row as tall as the screen, for the words to move in */
+  header.scene .words::before { min-height: 0; }
+  header.scene .words::after { min-height: calc(var(--peek) + 2px); } /* 10px of padding here */
   .words { font-size: 0.9375rem; line-height: 1.4; }
   .words :is(h1, h2) { font-size: clamp(1.5rem, 4.4vw, 2.5rem); }
   .words > * + *, .words .links { margin-top: 0.5em; }
